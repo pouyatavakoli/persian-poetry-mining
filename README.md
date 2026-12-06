@@ -1,2 +1,3 @@
-# persian-poetry-mining
-Mining the Ganjoor collection of Persian poetry
+<div align="center">
+  <img src="assets/banner.png" width="100%" alt="Persian Poetry Mining — Ferdowsi">
+</div>
