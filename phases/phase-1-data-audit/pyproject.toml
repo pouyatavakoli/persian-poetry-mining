@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ganjoor-audit"
+version = "1.0.0"
+description = "Memory-conscious, reproducible audit and preprocessing toolkit for Ganjoor poetry data"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "rich>=13.7,<15",
+  "matplotlib>=3.7,<4"
+]
+
+[project.scripts]
+ganjoor-audit = "ganjoor_audit.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ganjoor_audit*"]
