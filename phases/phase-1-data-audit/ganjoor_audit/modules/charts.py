@@ -47,6 +47,27 @@ def frame_axes(ax, title, xlabel=None, ylabel=None):
 def query(conn, sql, params=()):
     return conn.execute(sql, params).fetchall()
 
+def chart_scope(conn, poem_n, verse_n, word_cap):
+    """State what each chart counts and what it leaves out."""
+    count=lambda sql: conn.execute(sql).fetchone()[0]
+    return {
+        "00_audit_pipeline":{"population":"None (diagram)","records":None,"filter":"None"},
+        "01_poems_by_poet":{"population":"Poem records","records":poem_n,"filter":"20 poets with the most records"},
+        "02_poem_word_count":{"population":"Poem records, verse and prose",
+            "records":count(f"SELECT COUNT(*) FROM poems WHERE word_count_whitespace<={word_cap}"),
+            "filter":f"Up to {word_cap:,} words; the median line uses all records"},
+        "03_verse_count":{"population":"Poem records, verse and prose",
+            "records":count("SELECT COUNT(*) FROM poems WHERE verse_count<=500"),"filter":"Up to 500 verse records"},
+        "04_metre_distribution":{"population":"Poem records","records":poem_n,"filter":"16 most frequent poem-level labels"},
+        "05_metadata_completeness":{"population":"Poem records","records":poem_n,"filter":"None"},
+        "06_verse_positions":{"population":"Verse records","records":verse_n,"filter":"None"},
+        "07_quality_checks":{"population":"Poem or verse records, depending on the check","records":None,
+            "filter":"12 highest rates among checks with at least one affected record"},
+        "08_annotation_coverage":{"population":"Poem records","records":poem_n,"filter":"None"},
+        "09_section_types":{"population":"Section records","records":count("SELECT COUNT(*) FROM sections"),"filter":"None"},
+        "10_verse_and_prose":{"population":"Poem records (left), words (right)","records":poem_n,"filter":"None"},
+    }
+
 def create_charts(conn, assets: Path, logger):
     setup_style()
     assets.mkdir(parents=True, exist_ok=True)
@@ -97,7 +118,7 @@ def create_charts(conn, assets: Path, logger):
     fig, ax = plt.subplots(figsize=(10, 5.2))
     if rows:
         xs=[r[0]*bin_width for r in rows]; ys=[r[1] for r in rows]
-        ax.bar(xs, ys, width=bin_width*.88, color=PALETTE[1], edgecolor="white")
+        ax.bar(xs, ys, width=bin_width*.88, align="edge", color=PALETTE[1], edgecolor="white")
     frame_axes(ax, "Poem length distribution", "Whitespace-delimited words (upper tail clipped at 2,000)", "Poems")
     median=conn.execute("SELECT word_count_whitespace FROM poems ORDER BY word_count_whitespace LIMIT 1 OFFSET ?",(poem_n//2,)).fetchone()[0]
     ax.axvline(median,color=PALETTE[4],linestyle="--",lw=2,label=f"Median ≈ {median:,}")
@@ -109,13 +130,14 @@ def create_charts(conn, assets: Path, logger):
     rows=query(conn, """SELECT MIN(verse_count / 5), COUNT(*) FROM poems
         WHERE verse_count <= 500 GROUP BY verse_count / 5 ORDER BY 1""")
     fig,ax=plt.subplots(figsize=(10,5.2))
-    if rows: ax.bar([r[0]*5 for r in rows],[r[1] for r in rows],width=4.3,color=PALETTE[2])
+    if rows: ax.bar([r[0]*5 for r in rows],[r[1] for r in rows],width=4.3,align="edge",color=PALETTE[2])
     frame_axes(ax,"Verse count per poem","Verses per poem (upper tail clipped at 500)","Poems")
     fig.tight_layout()
     stem=assets/"03_verse_count";save_figure(fig,stem,logger);exported.append(stem.name)
 
     # 04. Metre distribution
-    rows=query(conn, """SELECT CASE WHEN metre IS NULL OR TRIM(metre)='' THEN 'Not specified' ELSE metre END, COUNT(*)
+    rows=query(conn, """SELECT CASE WHEN metre IS NULL OR TRIM(metre)='' THEN
+        CASE metre_level WHEN 'section' THEN 'Recorded on a section only' ELSE 'None at any level' END ELSE metre END, COUNT(*)
         FROM poems GROUP BY 1 ORDER BY 2 DESC LIMIT 16""")
     if rows:
         rows=list(reversed(rows))
@@ -127,10 +149,12 @@ def create_charts(conn, assets: Path, logger):
         stem=assets/"04_metre_distribution";save_figure(fig,stem,logger);exported.append(stem.name)
 
     # 05. Metadata completeness
-    fields=[("Metre","metre"),("Rhyme letters","rhyme_letters"),("Source name","source_name"),("Summary","summary")]
+    fields=[("Metre (poem level)","metre_level='poem'"),("Metre (any level)","metre_level<>'none'"),
+            ("Rhyme letters (poem level)","rhyme_level='poem'"),("Rhyme letters (any level)","rhyme_level<>'none'"),
+            ("Source name","TRIM(COALESCE(source_name,''))<>''"),("Summary","TRIM(COALESCE(summary,''))<>''")]
     labels=[]; rates=[]
-    for label,col in fields:
-        present=conn.execute(f"SELECT COUNT(*) FROM poems WHERE {col} IS NOT NULL AND TRIM(CAST({col} AS TEXT))<>''").fetchone()[0]
+    for label,condition in fields:
+        present=conn.execute(f"SELECT COUNT(*) FROM poems WHERE {condition}").fetchone()[0]
         labels.append(label);rates.append(100*present/poem_n)
     fig,ax=plt.subplots(figsize=(9,4.8))
     bars=ax.barh(labels,rates,color=PALETTE[:len(labels)])
@@ -192,7 +216,22 @@ def create_charts(conn, assets: Path, logger):
         fig.tight_layout()
         stem=assets/"09_section_types";save_figure(fig,stem,logger);exported.append(stem.name)
 
-    manifest={"formats":["png","svg","pdf"],"charts":exported,
+    # 10. Verse and prose, by records and by words
+    kinds=query(conn,"SELECT text_kind,COUNT(*) FROM poems GROUP BY 1 ORDER BY 2 DESC")
+    words=conn.execute("SELECT SUM(verse_words),SUM(prose_words),SUM(comment_words) FROM poems").fetchone()
+    fig,axes=plt.subplots(1,2,figsize=(11,4.6))
+    for ax,labels,values,title in [(axes[0],[k[0].title() for k in kinds],[k[1] for k in kinds],"Poem records by kind"),
+                                   (axes[1],["Verse","Prose","Comment"],words,"Words by kind")]:
+        bars=ax.bar(labels,values,color=PALETTE[:len(labels)])
+        frame_axes(ax,title)
+        ax.grid(False)
+        ax.yaxis.set_major_formatter(lambda x,_:f"{x:,.0f}")
+        ax.bar_label(bars,labels=[f"{100*v/max(1,sum(values)):.1f}%" for v in values],padding=3,fontsize=9)
+    fig.tight_layout()
+    stem=assets/"10_verse_and_prose";save_figure(fig,stem,logger);exported.append(stem.name)
+
+    scope=chart_scope(conn,poem_n,verse_n,cap)
+    manifest={"formats":["png","svg","pdf"],"charts":[{"name":name,**scope[name]} for name in exported],
               "note":"Charts use SQL aggregates; full text columns are not loaded into memory."}
     (assets/"asset_manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
     return exported

@@ -6,7 +6,8 @@ import unicodedata
 ARABIC_TO_PERSIAN = str.maketrans({"ي": "ی", "ى": "ی", "ك": "ک", "ۀ": "هٔ"})
 DIACRITICS = re.compile(r"[\u064B-\u065F\u0670\u06D6-\u06ED]")
 WHITESPACE = re.compile(r"\s+")
-PERSIAN_LETTERS = re.compile(r"[\u0600-\u06FF]")
+# Letters only: excludes punctuation, digits, diacritics and tatweel.
+PERSIAN_LETTERS = re.compile(r"[\u0620-\u063F\u0641-\u064A\u066E\u066F\u0671-\u06D3\u06D5\u06EE\u06EF\u06FA-\u06FC\u06FF]")
 DIGITS = re.compile(r"[0-9۰-۹٠-٩]")
 
 def normalize_persian(value, remove_diacritics: bool = False) -> str:

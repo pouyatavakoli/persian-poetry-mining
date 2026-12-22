@@ -1,4 +1,5 @@
 from __future__ import annotations
+import csv
 import json
 from pathlib import Path
 
@@ -17,8 +18,13 @@ def run_quality_checks(conn, output_dir: Path):
             ("Missing or blank title", "SELECT COUNT(*) FROM poems WHERE has_title=0", "medium", "Title absent or blank."),
             ("Single-verse poems", "SELECT COUNT(*) FROM poems WHERE verse_count=1", "review", "Inspect form; not automatically invalid."),
             ("Odd verse count", "SELECT COUNT(*) FROM poems WHERE verse_count % 2=1", "review", "Some poetic forms are not conventional couplets."),
-            ("Missing metre", "SELECT COUNT(*) FROM poems WHERE metre IS NULL OR TRIM(metre)=''", "informational", "May be unannotated or inapplicable; inspect by form."),
-            ("Missing rhyme metadata", "SELECT COUNT(*) FROM poems WHERE rhyme_letters IS NULL OR TRIM(rhyme_letters)=''", "informational", "Not expected for every poetic form."),
+            ("No poem-level metre", "SELECT COUNT(*) FROM poems WHERE metre_level<>'poem'", "informational", "Not a gap by itself: metre may be recorded on a section."),
+            ("No metre at any level", "SELECT COUNT(*) FROM poems WHERE metre_level='none'", "informational", "No metre on the poem or its sections, including prose."),
+            ("No metre at any level, excluding prose", "SELECT COUNT(*) FROM poems WHERE metre_level='none' AND text_kind IN ('verse','mixed')", "review", "Contains verse, so a metre could apply."),
+            ("No poem-level rhyme letters", "SELECT COUNT(*) FROM poems WHERE rhyme_level<>'poem'", "informational", "Not a gap by itself: rhyme may be recorded on a section."),
+            ("No rhyme letters at any level", "SELECT COUNT(*) FROM poems WHERE rhyme_level='none'", "informational", "No rhyme letters on the poem or its sections, including prose."),
+            ("Contains prose", "SELECT COUNT(*) FROM poems WHERE prose_words>0", "review", "Separate prose from verse before modelling."),
+            ("Has a non-Persian language tag", "SELECT COUNT(*) FROM poems WHERE REPLACE(COALESCE(language_tags,''),'fa-IR','') NOT IN ('',',')", "review", "Tags are sparse; an untagged poem is only presumed Persian."),
             ("Duplicate poem IDs", "SELECT COALESCE(SUM(n),0) FROM (SELECT COUNT(*) AS n FROM poems GROUP BY poem_id HAVING COUNT(*)>1)", "high", "Repeated identifiers; inspect source records."),
             ("Duplicate normalized poem text", "SELECT COALESCE(SUM(n),0) FROM (SELECT COUNT(*) AS n FROM poems GROUP BY text_sha256 HAVING COUNT(*)>1)", "review", "Exact normalized duplicates; variants may be legitimate.")
         ]
@@ -39,7 +45,6 @@ def run_quality_checks(conn, output_dir: Path):
         (SELECT text_sha256 FROM poems GROUP BY text_sha256 HAVING COUNT(*)>1)
         ORDER BY text_sha256, poet""")
     dup_path = output_dir / "tables" / "duplicate_poems.csv"
-    import csv
     with dup_path.open("w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.writer(handle)
         writer.writerow(["poem_id","poet","title","full_url","text_sha256","relative_path"])
@@ -53,6 +58,33 @@ def run_quality_checks(conn, output_dir: Path):
         writer.writeheader()
         writer.writerows(checks)
     return checks
+
+def _median(conn, column, where):
+    n = conn.execute(f"SELECT COUNT(*) FROM poems WHERE {where}").fetchone()[0]
+    return conn.execute(f"SELECT {column} FROM poems WHERE {where} ORDER BY {column} LIMIT 1 OFFSET ?",
+                        ((n - 1) // 2,)).fetchone()[0]
+
+def profile_text(conn, output_dir: Path):
+    """Describe verse, prose and language tags separately, so totals do not mix them."""
+    kinds = []
+    for kind, poems, verse, prose, comment, longest in conn.execute("""SELECT text_kind, COUNT(*),
+            SUM(verse_words), SUM(prose_words), SUM(comment_words), MAX(word_count_whitespace)
+            FROM poems GROUP BY text_kind ORDER BY COUNT(*) DESC""").fetchall():
+        kinds.append({"text_kind": kind, "poems": poems, "verse_words": verse, "prose_words": prose,
+            "comment_words": comment, "max_words": longest,
+            "median_words": _median(conn, "word_count_whitespace", f"text_kind='{kind}'")})
+    languages = [{"language_tags": tags or "(untagged)", "poems": n} for tags, n in conn.execute(
+        "SELECT language_tags, COUNT(*) FROM poems GROUP BY 1 ORDER BY 2 DESC")]
+    levels = [{"field": field, "level": level, "poems": n}
+              for field in ("metre", "rhyme") for level, n in conn.execute(
+        f"SELECT {field}_level, COUNT(*) FROM poems GROUP BY 1 ORDER BY 2 DESC")]
+    profile = {"text_kinds": kinds, "languages": languages, "metadata_levels": levels}
+    for name, rows in profile.items():
+        with (output_dir / "tables" / f"{name}.csv").open("w", newline="", encoding="utf-8-sig") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0]) if rows else [])
+            writer.writeheader()
+            writer.writerows(rows)
+    return profile
 
 def check_references(conn):
     checks = []

@@ -1,7 +1,6 @@
 from __future__ import annotations
 import json
 import logging
-import sqlite3
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -14,9 +13,10 @@ from .modules.logging_setup import configure_logging
 from .modules.discovery import build_file_index, selected_paths
 from .modules.storage import connect_db, insert_rows, export_table_csv, export_table_jsonl
 from .modules.extract import load_manifest, load_reference_files, extract_poem, read_json
-from .modules.audit import run_quality_checks, check_references
+from .modules.audit import run_quality_checks, check_references, profile_text
 from .modules.charts import create_charts
-from .modules.report import create_html_report, write_json
+from .modules.provenance import dataset_version, environment
+from .modules.report import create_html_report, publish_results, write_json
 
 REPO_URL = "https://github.com/ganjoor/ganjoor-data"
 
@@ -107,10 +107,10 @@ def run_audit(config: RunConfig):
                 export_table_csv(db,table,config.tables_dir/f"{table}.csv")
                 progress.update(stage,completed=i,description=f"[bold cyan]Stage 4/7 · Exporting {table}.csv")
             progress.update(stage,completed=5)
-            export_table_csv(db,"poems",config.tables_dir/"poems.csv")
 
             stage=progress.add_task("[bold cyan]Stage 5/7 · Quality and reference-integrity checks",total=2)
             quality=run_quality_checks(db,out)
+            profile=profile_text(db,out)
             progress.update(stage,completed=1)
             ref_checks=check_references(db)
             write_json(out/"referential_integrity.json",ref_checks)
@@ -127,6 +127,7 @@ def run_audit(config: RunConfig):
             verse_n=db.execute("SELECT COUNT(*) FROM verses").fetchone()[0]
             metrics={
                 "generated_utc":datetime.now(timezone.utc).isoformat(),"source_repo":REPO_URL,
+                "source_version":dataset_version(config.data_dir),"environment":environment(),
                 "source_manifest_generated_at":manifest.get("GeneratedAtUtc"),
                 "schema_version":manifest.get("SchemaVersion"),"is_sample":is_sample,
                 "sample_size":selected if is_sample else None,
@@ -142,16 +143,20 @@ def run_audit(config: RunConfig):
                 "manifest_counts":{k:manifest.get(k) for k in ("PoetsCount","PoemsCount","PeopleCount",
                     "LocationsCount","GeoTagsCount","PersonTagsCount","LiteraryDevicesCount",
                     "LiteraryConceptsCount","LiteraryTagsCount")},
+                "text_profile":profile,
+                "machine_marked_summaries":db.execute("SELECT COUNT(*) FROM poems WHERE summary LIKE 'هوش مصنوعی%'").fetchone()[0],
                 "normalization":"Unicode NFC; Arabic Yeh/Kaf variants mapped to Persian forms; tatweel removed; whitespace collapsed; punctuation and ZWNJ retained; model field additionally removes Arabic diacritics.",
                 "storage_strategy":"One source JSON parsed at a time; records committed to SQLite in batches; CSV/JSONL exports streamed in bounded batches.",
                 "limitations":["Optional metadata missingness is not automatically a defect.",
                     "Duplicate normalized texts are review candidates, not automatic deletions.",
                     "Sample results are not corpus-wide estimates.",
                     "Index-shard reconciliation is not included.",
-                    "PoemSummary provenance should be established before treating it as ground truth."]
+                    "Most PoemSummary texts are marked by the source as AI generated and are not ground truth.",
+                    "Untagged poems are presumed, not confirmed, to be Persian."]
             }
             write_json(out/"audit_summary.json",metrics)
             create_html_report(out,metrics,quality,chart_names)
+            publish_results(out,chart_names)
             progress.update(stage,completed=1)
         elapsed=round(time.time()-started,2)
         write_json(out/"run_manifest.json",{"finished_utc":datetime.now(timezone.utc).isoformat(),
