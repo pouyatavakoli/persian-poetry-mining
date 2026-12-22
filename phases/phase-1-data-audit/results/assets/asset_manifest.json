@@ -1,0 +1,76 @@
+{
+  "formats": [
+    "png",
+    "svg",
+    "pdf"
+  ],
+  "charts": [
+    {
+      "name": "00_audit_pipeline",
+      "population": "None (diagram)",
+      "records": null,
+      "filter": "None"
+    },
+    {
+      "name": "01_poems_by_poet",
+      "population": "Poem records",
+      "records": 140017,
+      "filter": "20 poets with the most records"
+    },
+    {
+      "name": "02_poem_word_count",
+      "population": "Poem records, verse and prose",
+      "records": 138905,
+      "filter": "Up to 2,000 words; the median line uses all records"
+    },
+    {
+      "name": "03_verse_count",
+      "population": "Poem records, verse and prose",
+      "records": 139898,
+      "filter": "Up to 500 verse records"
+    },
+    {
+      "name": "04_metre_distribution",
+      "population": "Poem records",
+      "records": 140017,
+      "filter": "16 most frequent poem-level labels"
+    },
+    {
+      "name": "05_metadata_completeness",
+      "population": "Poem records",
+      "records": 140017,
+      "filter": "None"
+    },
+    {
+      "name": "06_verse_positions",
+      "population": "Verse records",
+      "records": 3176172,
+      "filter": "None"
+    },
+    {
+      "name": "07_quality_checks",
+      "population": "Poem or verse records, depending on the check",
+      "records": null,
+      "filter": "12 highest rates among checks with at least one affected record"
+    },
+    {
+      "name": "08_annotation_coverage",
+      "population": "Poem records",
+      "records": 140017,
+      "filter": "None"
+    },
+    {
+      "name": "09_section_types",
+      "population": "Section records",
+      "records": 684421,
+      "filter": "None"
+    },
+    {
+      "name": "10_verse_and_prose",
+      "population": "Poem records (left), words (right)",
+      "records": 140017,
+      "filter": "None"
+    }
+  ],
+  "note": "Charts use SQL aggregates; full text columns are not loaded into memory."
+}

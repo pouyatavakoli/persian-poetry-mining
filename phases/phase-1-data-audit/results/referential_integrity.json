@@ -1,0 +1,23 @@
+[
+  {
+    "reference": "person_id",
+    "reference_file": "people.json",
+    "non_null_references": 5726,
+    "unresolved_references": 0,
+    "checkable": true
+  },
+  {
+    "reference": "location_id",
+    "reference_file": "locations.json",
+    "non_null_references": 198,
+    "unresolved_references": 0,
+    "checkable": true
+  },
+  {
+    "reference": "device_id",
+    "reference_file": "literary-devices.json",
+    "non_null_references": 3047,
+    "unresolved_references": 0,
+    "checkable": true
+  }
+]

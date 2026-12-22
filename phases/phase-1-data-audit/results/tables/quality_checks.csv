@@ -1,0 +1,17 @@
+﻿check,affected_records,records_examined,affected_pct,severity,interpretation
+Empty poem text,4,140017,0.0029,high,Poem has no usable verse text.
+Missing or blank title,0,140017,0.0,medium,Title absent or blank.
+Single-verse poems,1520,140017,1.0856,review,Inspect form; not automatically invalid.
+Odd verse count,6524,140017,4.6594,review,Some poetic forms are not conventional couplets.
+No poem-level metre,52232,140017,37.304,informational,Not a gap by itself: metre may be recorded on a section.
+No metre at any level,8195,140017,5.8529,informational,"No metre on the poem or its sections, including prose."
+"No metre at any level, excluding prose",3853,140017,2.7518,review,"Contains verse, so a metre could apply."
+No poem-level rhyme letters,47665,140017,34.0423,informational,Not a gap by itself: rhyme may be recorded on a section.
+No rhyme letters at any level,4375,140017,3.1246,informational,"No rhyme letters on the poem or its sections, including prose."
+Contains prose,9577,140017,6.8399,review,Separate prose from verse before modelling.
+Has a non-Persian language tag,1772,140017,1.2656,review,Tags are sparse; an untagged poem is only presumed Persian.
+Duplicate poem IDs,0,140017,0.0,high,Repeated identifiers; inspect source records.
+Duplicate normalized poem text,372,140017,0.2657,review,Exact normalized duplicates; variants may be legitimate.
+Empty verses,889,3176172,0.028,high,Verse record contains no text.
+Missing verse order,0,3176172,0.0,medium,VOrder is missing.
+"Duplicate (poem_id, verse_order)",0,3176172,0.0,high,Potentially ambiguous verse ordering.

@@ -1,0 +1,52 @@
+[
+  {
+    "file": "people.json",
+    "exists": true,
+    "records": 662
+  },
+  {
+    "file": "locations.json",
+    "exists": true,
+    "records": 200
+  },
+  {
+    "file": "person-relations.json",
+    "exists": true,
+    "records": 327
+  },
+  {
+    "file": "person-affiliations.json",
+    "exists": true,
+    "records": 324
+  },
+  {
+    "file": "geotags.json",
+    "exists": true,
+    "records": 198
+  },
+  {
+    "file": "literary-devices.json",
+    "exists": true,
+    "records": 23
+  },
+  {
+    "file": "literary-concepts.json",
+    "exists": true,
+    "records": 1290
+  },
+  {
+    "file": "literary-sources.json",
+    "exists": true,
+    "records": 1
+  },
+  {
+    "file": "metres.json",
+    "exists": true,
+    "records": 216
+  },
+  {
+    "file": "languages.json",
+    "exists": true,
+    "records": 8
+  }
+]

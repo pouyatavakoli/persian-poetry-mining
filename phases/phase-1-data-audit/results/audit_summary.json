@@ -1,0 +1,162 @@
+{
+  "generated_utc": "2026-12-22T16:08:50.210110+00:00",
+  "source_repo": "https://github.com/ganjoor/ganjoor-data",
+  "source_version": {
+    "commit": "e052a47d5cfcc3a5c1f7b3eb9e4e48782ff901b7",
+    "modified": false
+  },
+  "environment": {
+    "python": "3.14.4",
+    "rich": "14.3.4",
+    "matplotlib": "3.11.2"
+  },
+  "source_manifest_generated_at": "2026-12-02T15:26:44.5015330Z",
+  "schema_version": 4,
+  "is_sample": false,
+  "sample_size": null,
+  "sample_mode": null,
+  "sample_seed": null,
+  "poem_files_discovered": 140017,
+  "files_selected": 140017,
+  "poem_records": 140017,
+  "verse_records": 3176172,
+  "section_records": 684421,
+  "literary_annotation_records": 3047,
+  "other_tag_records": 5929,
+  "poets_observed": 247,
+  "parse_errors": 0,
+  "invalid_records": 0,
+  "reference_file_errors": 0,
+  "manifest_counts": {
+    "PoetsCount": 247,
+    "PoemsCount": 140017,
+    "PeopleCount": 662,
+    "LocationsCount": 200,
+    "GeoTagsCount": 198,
+    "PersonTagsCount": 5726,
+    "LiteraryDevicesCount": 23,
+    "LiteraryConceptsCount": 1290,
+    "LiteraryTagsCount": 3047
+  },
+  "text_profile": {
+    "text_kinds": [
+      {
+        "text_kind": "verse",
+        "poems": 130430,
+        "verse_words": 20030330,
+        "prose_words": 0,
+        "comment_words": 5435,
+        "max_words": 14554,
+        "median_words": 103
+      },
+      {
+        "text_kind": "mixed",
+        "poems": 5238,
+        "verse_words": 901343,
+        "prose_words": 2847641,
+        "comment_words": 4139,
+        "max_words": 17706,
+        "median_words": 400
+      },
+      {
+        "text_kind": "prose",
+        "poems": 4339,
+        "verse_words": 0,
+        "prose_words": 2990947,
+        "comment_words": 5164,
+        "max_words": 18871,
+        "median_words": 370
+      },
+      {
+        "text_kind": "empty",
+        "poems": 10,
+        "verse_words": 0,
+        "prose_words": 0,
+        "comment_words": 893,
+        "max_words": 355,
+        "median_words": 28
+      }
+    ],
+    "languages": [
+      {
+        "language_tags": "(untagged)",
+        "poems": 138209
+      },
+      {
+        "language_tags": "ar",
+        "poems": 1039
+      },
+      {
+        "language_tags": "mzn",
+        "poems": 634
+      },
+      {
+        "language_tags": "azb",
+        "poems": 82
+      },
+      {
+        "language_tags": "fa-IR",
+        "poems": 36
+      },
+      {
+        "language_tags": "ckb",
+        "poems": 7
+      },
+      {
+        "language_tags": "esf-pah",
+        "poems": 4
+      },
+      {
+        "language_tags": "ar,fa-IR",
+        "poems": 4
+      },
+      {
+        "language_tags": "glk",
+        "poems": 2
+      }
+    ],
+    "metadata_levels": [
+      {
+        "field": "metre",
+        "level": "poem",
+        "poems": 87785
+      },
+      {
+        "field": "metre",
+        "level": "section",
+        "poems": 44037
+      },
+      {
+        "field": "metre",
+        "level": "none",
+        "poems": 8195
+      },
+      {
+        "field": "rhyme",
+        "level": "poem",
+        "poems": 92352
+      },
+      {
+        "field": "rhyme",
+        "level": "section",
+        "poems": 43290
+      },
+      {
+        "field": "rhyme",
+        "level": "none",
+        "poems": 4375
+      }
+    ]
+  },
+  "machine_marked_summaries": 137204,
+  "normalization": "Unicode NFC; Arabic Yeh/Kaf variants mapped to Persian forms; tatweel removed; whitespace collapsed; punctuation and ZWNJ retained; model field additionally removes Arabic diacritics.",
+  "storage_strategy": "One source JSON parsed at a time; records committed to SQLite in batches; CSV/JSONL exports streamed in bounded batches.",
+  "limitations": [
+    "Optional metadata missingness is not automatically a defect.",
+    "Duplicate normalized texts are review candidates, not automatic deletions.",
+    "Sample results are not corpus-wide estimates.",
+    "Index-shard reconciliation is not included.",
+    "Most PoemSummary texts are marked by the source as AI generated and are not ground truth.",
+    "Untagged poems are presumed, not confirmed, to be Persian."
+  ]
+}

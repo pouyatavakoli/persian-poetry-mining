@@ -1,0 +1,5 @@
+﻿text_kind,poems,verse_words,prose_words,comment_words,max_words,median_words
+verse,130430,20030330,0,5435,14554,103
+mixed,5238,901343,2847641,4139,17706,400
+prose,4339,0,2990947,5164,18871,370
+empty,10,0,0,893,355,28
