@@ -20,7 +20,7 @@ You can work on shared code and its tests without step 2. Tests never need the r
 
 ## Do a task
 
-1. Pick an open issue whose "Depends on" issues are all closed, and assign it to yourself.
+1. Pick an open issue that is not marked as blocked, and assign it to yourself. [This list](https://github.com/pouyatavakoli/persian-poetry-mining/issues?q=is%3Aissue+is%3Aopen+-is%3Ablocked+no%3Aassignee+sort%3Acreated-asc) shows the ones that are ready. Each issue contains everything you need to do it.
 2. Start a branch from `develop`, named after the issue, such as `p2-03-clean-text`:
 
 ```bash
@@ -41,6 +41,18 @@ pytest
 6. Squash merge it, then close the issue by hand. GitHub closes issues by itself only for pull requests into the default branch.
 
 If a task takes much longer than two hours, stop and split it into a new issue.
+
+## Labels
+
+| Label | Meaning |
+|---|---|
+| `phase-2` to `phase-8` | The phase. Each has a milestone with the same number |
+| `setup`, `data`, `analysis`, `modelling`, `validation`, `report` | The kind of work |
+| `size: small` | Up to 1 hour |
+| `size: medium` | 1.5 to 2 hours |
+| `needs Persian reader` | Someone has to read Persian words or poems and judge them |
+
+To add an issue, use the **Task** template.
 
 ## Branches
 
@@ -117,7 +129,7 @@ if __name__ == "__main__":
 ## Rules
 
 - **Never commit poem collections or databases.** Short quotations in reports are fine. The dataset licence is CC BY-NC-SA 4.0.
-- **Use seed 42** wherever there is randomness.
+- **Use seed 42** wherever there is randomness, unless the issue says otherwise.
 - **Never score a model on the test set, or read results from it,** outside tasks P4-11 and P7-07.
 - **Every number in a report comes from a file** in the `tables/` folder of a phase.
 - **Figures** have a title, axis labels and a statement of what they count. Save them with `save_figure`.
