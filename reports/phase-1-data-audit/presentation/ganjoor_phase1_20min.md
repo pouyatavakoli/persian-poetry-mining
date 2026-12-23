@@ -235,7 +235,7 @@ The full discovered candidate set was selected for processing. Volume is a basel
 <div class="eyebrow">03 · HOW THE AUDIT WAS ORGANIZED</div>
 
 <div class="split">
-  <div class="visual"><img src="../results/assets/00_audit_pipeline.png" alt="Audit pipeline diagram"></div>
+  <div class="visual"><img src="../figures/00_audit_pipeline.png" alt="Audit pipeline diagram"></div>
   <div class="copy">
     <h2>From source to evidence</h2>
     <ul>
@@ -293,7 +293,7 @@ The full discovered candidate set was selected for processing. Volume is a basel
   <div class="panel">
     <h3>FIGURE-LEVEL SCOPE</h3>
     <div class="big-number">Manifest</div>
-    Check <code>results/assets/asset_manifest.json</code> for each chart's population, filters and generation details.
+    Check <code>figures/asset_manifest.json</code> for each chart's population, filters and generation details.
   </div>
 </div>
 
@@ -306,7 +306,7 @@ The full discovered candidate set was selected for processing. Volume is a basel
 <div class="eyebrow">06 · COVERAGE AND IMBALANCE</div>
 
 <div class="split">
-  <div class="visual"><img src="../results/assets/01_poems_by_poet.png" alt="Poem counts by poet"></div>
+  <div class="visual"><img src="../figures/01_poems_by_poet.png" alt="Poem counts by poet"></div>
   <div class="copy">
     <h2>What to look for</h2>
     <ul>
@@ -325,7 +325,7 @@ The full discovered candidate set was selected for processing. Volume is a basel
 <div class="eyebrow">07 · TEXT VOLUME</div>
 
 <div class="split">
-  <div class="visual"><img src="../results/assets/02_poem_word_count.png" alt="Poem word-count distribution"></div>
+  <div class="visual"><img src="../figures/02_poem_word_count.png" alt="Poem word-count distribution"></div>
   <div class="copy">
     <h2>What to look for</h2>
     <ul>
@@ -344,7 +344,7 @@ The full discovered candidate set was selected for processing. Volume is a basel
 <div class="eyebrow">08 · SEQUENCE STRUCTURE</div>
 
 <div class="split">
-  <div class="visual"><img src="../results/assets/06_verse_positions.png" alt="Verse position categories"></div>
+  <div class="visual"><img src="../figures/06_verse_positions.png" alt="Verse position categories"></div>
   <div class="copy">
     <h2>Why position matters</h2>
     <ul>
@@ -363,7 +363,7 @@ The full discovered candidate set was selected for processing. Volume is a basel
 <div class="eyebrow">09 · METADATA LEVELS</div>
 
 <div class="split">
-  <div class="visual"><img src="../results/assets/04_metre_distribution.png" alt="Metre distribution"></div>
+  <div class="visual"><img src="../figures/04_metre_distribution.png" alt="Metre distribution"></div>
   <div class="copy">
     <h2>Full-run finding</h2>
     <div class="big-number">5.85%</div>
@@ -384,7 +384,7 @@ The full discovered candidate set was selected for processing. Volume is a basel
 <div class="eyebrow">10 · POEM STRUCTURE</div>
 
 <div class="split">
-  <div class="visual"><img src="../results/assets/03_verse_count.png" alt="Verse count distribution"></div>
+  <div class="visual"><img src="../figures/03_verse_count.png" alt="Verse count distribution"></div>
   <div class="copy">
     <h2>Interpret length in context</h2>
     <ul>
@@ -403,7 +403,7 @@ The full discovered candidate set was selected for processing. Volume is a basel
 <div class="eyebrow">11 · FIELD-LEVEL AVAILABILITY</div>
 
 <div class="split">
-  <div class="visual"><img src="../results/assets/05_metadata_completeness.png" alt="Metadata completeness chart"></div>
+  <div class="visual"><img src="../figures/05_metadata_completeness.png" alt="Metadata completeness chart"></div>
   <div class="copy">
     <h2>Why completeness matters</h2>
     <ul>
@@ -422,7 +422,7 @@ The full discovered candidate set was selected for processing. Volume is a basel
 <div class="eyebrow">12 · AUDIT CHECKS</div>
 
 <div class="split">
-  <div class="visual"><img src="../results/assets/07_quality_checks.png" alt="Quality checks overview"></div>
+  <div class="visual"><img src="../figures/07_quality_checks.png" alt="Quality checks overview"></div>
   <div class="copy">
     <h2>Read the checks as evidence</h2>
     <ul>
@@ -430,7 +430,7 @@ The full discovered candidate set was selected for processing. Volume is a basel
       <li>Some findings indicate records to isolate or fix.</li>
       <li>Others require manual review or context-aware interpretation.</li>
     </ul>
-    <div class="callout">Check <code>results/assets/asset_manifest.json</code> for figure scope. Full-run headline totals are reported separately.</div>
+    <div class="callout">Check <code>figures/asset_manifest.json</code> for figure scope. Full-run headline totals are reported separately.</div>
   </div>
 </div>
 
@@ -489,7 +489,7 @@ blockquote { margin-top: 14px; }
 <div class="eyebrow">14 · LABEL AVAILABILITY</div>
 
 <div class="split">
-  <div class="visual"><img src="../results/assets/08_annotation_coverage.png" alt="Annotation coverage chart"></div>
+  <div class="visual"><img src="../figures/08_annotation_coverage.png" alt="Annotation coverage chart"></div>
   <div class="copy">
     <h2>Coverage is label-specific</h2>
     <ul>
@@ -508,7 +508,7 @@ blockquote { margin-top: 14px; }
 <div class="eyebrow">15 · INTERNAL POEM ORGANIZATION</div>
 
 <div class="split">
-  <div class="visual"><img src="../results/assets/09_section_types.png" alt="Section types chart"></div>
+  <div class="visual"><img src="../figures/09_section_types.png" alt="Section types chart"></div>
   <div class="copy">
     <h2>Do not flatten the structure</h2>
     <ul>
@@ -586,5 +586,5 @@ Bu-Ali Sina University · Data Mining · Phase 1
 
 - Full-corpus figures and quality checks come from the full run of 22 December 2026 on dataset commit `e052a47`: 140,017 poems, 3,176,172 verses and 247 poets.
 - Chart filenames are preserved from the supplied presentation.
-- Check `results/assets/asset_manifest.json` for each figure's source population, filters and generation details before describing chart values as full-corpus results.
+- Check `figures/asset_manifest.json` for each figure's source population, filters and generation details before describing chart values as full-corpus results.
 - The report states that index-shard reconciliation was not performed.

@@ -20,7 +20,8 @@ def publish_results(output_dir: Path, charts: list[str]):
     for name in names:
         source = output_dir / name
         if source.is_file():
-            destination = target / name
+            # The published copy mirrors reports/phase-1-data-audit, where charts are in figures/.
+            destination = target / name.replace("assets/", "figures/", 1)
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, destination)
 

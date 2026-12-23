@@ -3,7 +3,7 @@ import os
 import random
 import sqlite3
 from pathlib import Path
-from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn, TimeElapsedColumn
+from rich.progress import Progress
 
 EXCLUDED_NAMES = {"poet.json", "_cat.json"}
 

@@ -6,7 +6,7 @@
 **Suggested split:** Presenter 1 = slides 1–8; Presenter 2 = slides 9–17; both handle questions.  
 **Pacing:** The timings below total approximately 20:00. Speak at a measured academic pace; do not read chart labels that are too small to be legible.
 
-> Important scope discipline: the deck's headline totals are full-run figures. Individual chart populations and filters must be checked in `results/assets/asset_manifest.json`. Do not infer exact chart values from the shape of a chart or claim every figure represents all 140,017 poems.
+> Important scope discipline: the deck's headline totals are full-run figures. Individual chart populations and filters must be checked in `figures/asset_manifest.json`. Do not infer exact chart values from the shape of a chart or claim every figure represents all 140,017 poems.
 
 ---
 
@@ -72,7 +72,7 @@ Before discussing the visual results, we need to make one methodological distinc
 
 The headline total of 140,017 poems comes from the full-run report. However, that does not automatically mean every chart uses all 140,017 records.
 
-Each figure may have its own population, filters or generation settings. These details should be checked in `results/assets/asset_manifest.json`.
+Each figure may have its own population, filters or generation settings. These details should be checked in `figures/asset_manifest.json`.
 
 This matters because a chart can be interpreted incorrectly if its scope is assumed rather than verified. Throughout the presentation, we will distinguish full-run findings from chart-level observations.
 
@@ -247,5 +247,5 @@ Thank you for your attention. We would be happy to answer your questions.
 - Presenter 2 begins at the verse-position slide and covers the remaining findings and conclusion.
 - Use the chart itself as the visual focus. Do not read every tick label; explain the analytical implication.
 - If a chart appears too dense when projected, point to the broad pattern and state only values explicitly supported by the full-run report.
-- Before presenting, confirm that all referenced images exist in `results/assets/` and inspect `results/assets/asset_manifest.json` for figure-level scope.
+- Before presenting, confirm that all referenced images exist in `figures/` and inspect `figures/asset_manifest.json` for figure-level scope.
 - The source report notes that index-shard reconciliation was not performed. If asked about completeness of indexing, state this limitation rather than implying reconciliation occurred.

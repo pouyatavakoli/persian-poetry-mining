@@ -2,7 +2,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from .text import normalize_persian, sha256_text, word_count, PERSIAN_LETTERS, DIGITS
-from .storage import insert_rows
 
 def read_json(path: Path):
     with path.open("r", encoding="utf-8-sig") as handle:

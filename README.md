@@ -28,19 +28,23 @@ The audit covers the whole dataset: 140,017 records by 247 poets, with 3,176,172
 - **Most summaries are machine written.** The source marks 98.0% of records as having an AI generated summary, so summaries are not used as evidence.
 - **Few records are defective.** Four have no text, and 372 share their exact text with another record.
 
-![Share of verse and prose in the corpus](phases/phase-1-data-audit/results/assets/10_verse_and_prose.png)
+![Share of verse and prose in the corpus](reports/phase-1-data-audit/figures/10_verse_and_prose.png)
 
-More detail: [charts and tables](phases/phase-1-data-audit/results), [data dictionary](phases/phase-1-data-audit/DATA_DICTIONARY.md), [slides](phases/phase-1-data-audit/presentation/ganjoor_phase1_20min.md).
+More detail: [charts and tables](reports/phase-1-data-audit), [data dictionary](docs/data-dictionary.md), [slides](reports/phase-1-data-audit/presentation/ganjoor_phase1_20min.md).
 
 ## Reproduce the results
 
-The [Phase 1 guide](phases/phase-1-data-audit/README.md) explains how to get the exact dataset version, install the tool and run the audit. A full run took between 10 and 16 minutes on a laptop with 7 GB of memory.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to install the project, and the [audit guide](docs/audit-guide.md) how to get the exact dataset version and run the audit. A full run took between 10 and 16 minutes on a laptop with 7 GB of memory.
 
 ## Repository layout
 
 ```text
-docs/planning/   Roadmap
-phases/          One folder per phase, with code, tests and results
+data/                Dataset and generated data. Not committed
+docs/                Roadmap, data dictionary and audit guide
+pipelines/           Numbered scripts, one folder per phase
+reports/             Figures, tables, notes and report of each phase
+src/poetry_mining/   Shared Python package, including the audit tool
+tests/               Tests for the package
 ```
 
 ## Data and licence

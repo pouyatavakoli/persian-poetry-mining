@@ -1,4 +1,4 @@
-# Ganjoor Audit
+# Audit guide
 
 A modular, reproducible, memory-conscious audit and preprocessing toolkit for a local
 clone of [`ganjoor/ganjoor-data`](https://github.com/ganjoor/ganjoor-data).
@@ -24,58 +24,40 @@ and JSONL exports. It does not load the entire corpus or all verse records into 
 
 ## Results
 
-- [Summary figures](results/audit_summary.json), [quality checks](results/tables/quality_checks.csv) and [charts](results/assets/)
-- [Data dictionary](DATA_DICTIONARY.md)
-- [Presentation](presentation/)
+- [Summary figures](../reports/phase-1-data-audit/audit_summary.json), [quality checks](../reports/phase-1-data-audit/tables/quality_checks.csv) and [charts](../reports/phase-1-data-audit/figures/)
+- [Data dictionary](data-dictionary.md)
+- [Presentation](../reports/phase-1-data-audit/presentation/)
 
 ## Setup
 
-You need Git and Python 3.10 or later. The dataset takes about 3.5 GB of disk space and a full run writes about 5 GB more.
+Install the project first, as described in [CONTRIBUTING.md](../CONTRIBUTING.md#set-up-once). The dataset takes about 3.5 GB of disk space and a full run writes about 5 GB more.
 
-**1. Get the dataset at the version used here.** The dataset changes over time, so other versions give different figures. Run this from the folder that contains this repository:
+**1. Get the dataset at the version used here.** The dataset changes over time, so other versions give different figures. Run these from the repository root:
 
 ```bash
-git clone https://github.com/ganjoor/ganjoor-data.git
+git clone https://github.com/ganjoor/ganjoor-data.git data/raw/ganjoor-data
 ```
 
 ```bash
-git -C ganjoor-data checkout e052a47d5cfcc3a5c1f7b3eb9e4e48782ff901b7
+git -C data/raw/ganjoor-data checkout e052a47d5cfcc3a5c1f7b3eb9e4e48782ff901b7
 ```
 
-**2. Install the tool.** Run this from `phases/phase-1-data-audit`:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-```
-
-On Windows PowerShell, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` for the first two lines.
-
-**3. Run the tests:**
-
-```bash
-pytest
-```
+**2. Run the audit,** as described below.
 
 ## Run
 
 Full audit (recommended for final research results):
 
 ```bash
-ganjoor-audit --data ../../../ganjoor-data --out ./ganjoor_audit_output
+ganjoor-audit
 ```
 
-Equivalent command without installing the console entry point:
-
-```bash
-python run.py --data ../../../ganjoor-data --out ./ganjoor_audit_output
-```
+It reads `data/raw/ganjoor-data` and writes to `data/interim/audit`. Use `--data` and `--out` for other locations. **A run replaces the database in its output folder.** Samples go to `data/interim/audit-sample`, so they never replace the full run.
 
 Fast smoke test:
 
 ```bash
-ganjoor-audit --data ../../../ganjoor-data --out ./audit_smoke --sample 5000
+ganjoor-audit --sample 5000
 ```
 
 The sample is a reproducible random reservoir sample (default seed 42). For a repeatable
@@ -85,16 +67,16 @@ Useful options:
 
 ```bash
 # Choose a different sample seed
-ganjoor-audit --data ../../../ganjoor-data --sample 5000 --seed 2026
+ganjoor-audit --sample 5000 --seed 2026
 
 # Fast first-files smoke test (not representative)
-ganjoor-audit --data ../../../ganjoor-data --sample 500 --sample-mode first
+ganjoor-audit --sample 500 --sample-mode first
 
 # Commit more frequently on a low-memory / interruption-prone machine
-ganjoor-audit --data ../../../ganjoor-data --commit-every 100
+ganjoor-audit --commit-every 100
 
 # Verbose diagnostic logging
-ganjoor-audit --data ../../../ganjoor-data --log-level DEBUG
+ganjoor-audit --log-level DEBUG
 ```
 
 ## Progress and logs
@@ -132,11 +114,11 @@ the amount of uncommitted data held by SQLite.
 
 ## Charts
 
-Charts cover poets, poem length, verse counts, metre labels, metadata completeness, verse positions, quality indicators, annotation coverage, section types, and verse against prose. Each is exported as PNG, SVG and PDF. `assets/asset_manifest.json` states what every chart counts and what it leaves out.
+Charts cover poets, poem length, verse counts, metre labels, metadata completeness, verse positions, quality indicators, annotation coverage, section types, and verse against prose. Each is exported as PNG, SVG and PDF. `figures/asset_manifest.json` states what every chart counts and what it leaves out.
 
 ## Published results
 
-Each run collects a `results/` folder inside its output directory, with charts, summary tables and JSON files. It contains no poem text and no local paths, so it can be committed. To update the published copy, replace the `results/` folder here with it.
+Each run collects a `results/` folder inside its output directory, with charts, summary tables and JSON files. It contains no poem text and no local paths, so it can be committed. To update the published copy, copy its contents over `reports/phase-1-data-audit/`.
 
 ## Data and methodological cautions
 
@@ -154,30 +136,6 @@ Each run collects a `results/` folder inside its output directory, with charts, 
 - The current version does not reconcile every index shard against poem records.
 - A sample is useful for pipeline testing, not corpus-wide prevalence estimates.
 
-## Project structure
+## Code
 
-```text
-phase-1-data-audit/
-├── ganjoor_audit/
-│   ├── cli.py
-│   ├── pipeline.py
-│   └── modules/
-│       ├── settings.py
-│       ├── logging_setup.py
-│       ├── provenance.py
-│       ├── discovery.py
-│       ├── extract.py
-│       ├── storage.py
-│       ├── text.py
-│       ├── audit.py
-│       ├── charts.py
-│       └── report.py
-├── presentation/
-├── results/
-├── tests/
-├── DATA_DICTIONARY.md
-├── pyproject.toml
-├── requirements.txt
-├── run.py
-└── README.md
-```
+The code is in `src/poetry_mining/audit/`, with one module per job. `pipeline.py` runs the seven stages in order, and `cli.py` reads the command line options.

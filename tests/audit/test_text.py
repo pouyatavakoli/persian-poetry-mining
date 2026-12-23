@@ -1,4 +1,4 @@
-from ganjoor_audit.modules.text import normalize_persian, sha256_text, word_count
+from poetry_mining.audit.text import normalize_persian, sha256_text, word_count
 
 def test_persian_normalization():
     assert normalize_persian("كِتاب ي") == "کِتاب ی"

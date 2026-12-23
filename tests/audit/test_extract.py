@@ -1,8 +1,5 @@
 import json
-import sqlite3
-from pathlib import Path
-from ganjoor_audit.modules.extract import extract_poem
-from ganjoor_audit.modules.storage import connect_db, insert_rows
+from poetry_mining.audit.extract import extract_poem
 
 def test_extract_synthetic_poem(tmp_path):
     root=tmp_path/"repo"; (root/"poets"/"poet-a").mkdir(parents=True)

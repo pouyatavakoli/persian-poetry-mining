@@ -1,22 +1,20 @@
 from __future__ import annotations
 import json
-import logging
 import time
 from datetime import datetime, timezone
-from pathlib import Path
 from rich.progress import (
     Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn,
     TimeElapsedColumn, MofNCompleteColumn
 )
-from .modules.settings import RunConfig
-from .modules.logging_setup import configure_logging
-from .modules.discovery import build_file_index, selected_paths
-from .modules.storage import connect_db, insert_rows, export_table_csv, export_table_jsonl
-from .modules.extract import load_manifest, load_reference_files, extract_poem, read_json
-from .modules.audit import run_quality_checks, check_references, profile_text
-from .modules.charts import create_charts
-from .modules.provenance import dataset_version, environment
-from .modules.report import create_html_report, publish_results, write_json
+from .settings import RunConfig
+from .logging_setup import configure_logging
+from .discovery import build_file_index
+from .storage import connect_db, insert_rows, export_table_csv
+from .extract import load_manifest, load_reference_files, extract_poem
+from .checks import run_quality_checks, check_references, profile_text
+from .charts import create_charts
+from .provenance import dataset_version, environment
+from .report import create_html_report, publish_results, write_json
 
 REPO_URL = "https://github.com/ganjoor/ganjoor-data"
 

@@ -2,9 +2,9 @@
 
 ## Set up once
 
-1. Follow the [Phase 1 guide](phases/phase-1-data-audit/README.md) to download the dataset and run the full audit. It takes 10 to 16 minutes and about 9 GB of disk space in total. Every later phase reads its database:
-   `phases/phase-1-data-audit/ganjoor_audit_output/work/audit.sqlite3`
-2. Once task P2-01 is done, install the shared package from the repository root:
+You need Git and Python 3.12 or later.
+
+1. Clone this repository, then install the project from its root folder:
 
 ```bash
 python3 -m venv .venv
@@ -12,45 +12,115 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
+On Windows PowerShell, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` for the first two lines.
+
+2. Follow the [audit guide](docs/audit-guide.md) to download the dataset and run the full audit. It takes 10 to 16 minutes and about 9 GB of disk space in total. Every later phase reads its database, `data/interim/audit/work/audit.sqlite3`.
+
+You can work on shared code and its tests without step 2. Tests never need the real dataset.
+
 ## Do a task
 
 1. Pick an open issue whose "Depends on" issues are all closed, and assign it to yourself.
-2. Create a branch named after it, such as `p2-03-clean-text`.
+2. Start a branch from `develop`, named after the issue, such as `p2-03-clean-text`:
+
+```bash
+git switch develop
+git pull
+git switch -c p2-03-clean-text
+```
+
 3. Follow the steps. If something in the issue turns out to be wrong, write a comment on it before changing the approach.
-4. Run `pytest`, then open a pull request with `Closes #<issue number>` in its description.
-5. Ask a teammate to review it.
+4. Run the checks. Both must pass:
+
+```bash
+ruff check .
+pytest
+```
+
+5. Open a pull request **into `develop`** that names the issue, and ask a teammate to review it.
+6. Squash merge it, then close the issue by hand. GitHub closes issues by itself only for pull requests into the default branch.
 
 If a task takes much longer than two hours, stop and split it into a new issue.
+
+## Branches
+
+| Branch | Holds | Changed by |
+|---|---|---|
+| `master` | Finished phases, each with a release tag | Merging `develop` when a phase is complete |
+| `develop` | Finished tasks of the current phase | Squash merging one pull request per issue |
+| `p2-03-clean-text` | One task | Its author |
+
+Merge `develop` into `master` with a normal merge commit, not a squash, so the two branches keep the same history.
 
 ## Where things go
 
 ```text
-poetry_mining/             Shared code used by more than one phase
-poetry_mining/resources/   Small hand-made lists, such as function words
-tests/                     Tests for the shared code
-data/processed/            Generated data. Never committed
-phases/phase-N-name/       Scripts, numbered in the order they run
-phases/phase-N-name/results/   Tables and figures. Committed
-phases/phase-N-name/report.md  The phase report
+src/poetry_mining/             Shared code: functions used by scripts and tests
+src/poetry_mining/audit/       The Phase 1 audit tool
+src/poetry_mining/resources/   Small hand-made lists, such as function words
+pipelines/<phase>/             Scripts, numbered in the order they run
+tests/                         Tests for the shared code
+data/raw/                      The dataset, never changed. Not committed
+data/interim/                  Output of the audit. Not committed
+data/processed/                Tables and models built by scripts. Not committed
+reports/<phase>/figures/       Charts, as PNG
+reports/<phase>/tables/        Result tables, as CSV
+reports/<phase>/notes/         Short findings, one file per task
+reports/<phase>/report.md      The phase report
+docs/                          Roadmap, data dictionary and guides
 ```
+
+`<phase>` is the same name everywhere:
 
 | Phase | Folder |
 |---|---|
-| 2 | `phases/phase-2-exploration` |
-| 3 | `phases/phase-3-baseline` |
-| 4 | `phases/phase-4-style-models` |
-| 5 | `phases/phase-5-topics` |
-| 6 | `phases/phase-6-networks` |
-| 7 | `phases/phase-7-error-analysis` |
-| 8 | `phases/phase-8-final-report` |
+| 1 | `phase-1-data-audit` |
+| 2 | `phase-2-exploration` |
+| 3 | `phase-3-baseline` |
+| 4 | `phase-4-style-models` |
+| 5 | `phase-5-topics` |
+| 6 | `phase-6-networks` |
+| 7 | `phase-7-error-analysis` |
+| 8 | `phase-8-final-report` |
+
+## Write a script
+
+A script in `pipelines/` reads data, calls functions from `poetry_mining` and saves results. Logic that needs a test, or that another script needs, belongs in `src/poetry_mining/`.
+
+Take every location from `poetry_mining.paths`, never from a path typed by hand:
+
+```python
+import matplotlib.pyplot as plt
+import pandas as pd
+
+from poetry_mining.paths import PROCESSED, figures_dir, tables_dir
+from poetry_mining.plotting import save_figure
+
+
+def main():
+    poems = pd.read_parquet(PROCESSED / "candidates.parquet")
+    counts = poems["poet"].value_counts()
+
+    tables_dir(2).mkdir(parents=True, exist_ok=True)
+    counts.to_csv(tables_dir(2) / "poems_by_poet.csv")
+
+    fig, ax = plt.subplots()
+    counts.head(20).plot.barh(ax=ax)
+    ax.set(title="Poets with the most ghazals", xlabel="Ghazals", ylabel="Poet")
+    save_figure(fig, figures_dir(2) / "poems_by_poet.png")
+
+
+if __name__ == "__main__":
+    main()
+```
 
 ## Rules
 
 - **Never commit poem collections or databases.** Short quotations in reports are fine. The dataset licence is CC BY-NC-SA 4.0.
 - **Use seed 42** wherever there is randomness.
 - **Never score a model on the test set, or read results from it,** outside tasks P4-11 and P7-07.
-- **Every number in a report comes from a file** in a `results/` folder.
-- **Figures** have a title, axis labels and a statement of what they count. Save them as PNG.
+- **Every number in a report comes from a file** in the `tables/` folder of a phase.
+- **Figures** have a title, axis labels and a statement of what they count. Save them with `save_figure`.
 - **Reports** keep findings, guesses and future work apart.
 - **Commit messages** follow [Conventional Commits](https://www.conventionalcommits.org), for example `feat(phase-2): add text cleaning`.
 

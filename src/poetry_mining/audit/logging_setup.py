@@ -7,7 +7,7 @@ from rich.logging import RichHandler
 def configure_logging(output_dir: Path, level: str = "INFO"):
     output_dir.mkdir(parents=True, exist_ok=True)
     console = Console()
-    logger = logging.getLogger("ganjoor_audit")
+    logger = logging.getLogger("poetry_mining.audit")
     logger.setLevel(getattr(logging, level.upper(), logging.INFO))
     logger.handlers.clear()
     logger.propagate = False

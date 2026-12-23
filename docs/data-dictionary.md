@@ -2,7 +2,7 @@
 
 The source data is from [ganjoor/ganjoor-data](https://github.com/ganjoor/ganjoor-data). Its licence is CC BY-NC-SA 4.0: credit the source, no commercial use, and share adapted data under the same terms. The licence file was added on 20/12/2026, after the dataset version used here.
 
-The audit writes five tables, as CSV files in `tables/` and as SQLite tables in `work/audit.sqlite3`. IDs are stored as text. Unless a row says otherwise, an empty value means the source had none.
+The audit writes five tables to `data/interim/audit/`, as CSV files in `tables/` and as SQLite tables in `work/audit.sqlite3`. IDs are stored as text. Unless a row says otherwise, an empty value means the source had none.
 
 ## How the records relate
 

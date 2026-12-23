@@ -158,18 +158,16 @@ desktop.ini
 # Project-specific: Persian Poetry Mining
 # ==================================================
 
-# Generated audit outputs
-**/ganjoor_audit_output/
-
 # General generated artifacts
 **/outputs/
 **/output/
 **/artifacts/
 
 # Local datasets (keep original data outside Git)
-data/raw/
-data/interim/
-data/processed/
+data/raw/*
+data/interim/*
+data/processed/*
+!data/*/.gitkeep
 
 # ==================================================
 # Documentation build artifacts

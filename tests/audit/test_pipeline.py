@@ -2,11 +2,11 @@ import csv
 import json
 import subprocess
 
-from ganjoor_audit.modules.extract import classify_text, extract_poem, value_level
-from ganjoor_audit.modules.provenance import dataset_version
-from ganjoor_audit.modules.settings import RunConfig
-from ganjoor_audit.modules.text import PERSIAN_LETTERS
-from ganjoor_audit.pipeline import run_audit
+from poetry_mining.audit.extract import classify_text, extract_poem, value_level
+from poetry_mining.audit.provenance import dataset_version
+from poetry_mining.audit.settings import RunConfig
+from poetry_mining.audit.text import PERSIAN_LETTERS
+from poetry_mining.audit.pipeline import run_audit
 
 
 def verse(order, position, text):
@@ -100,7 +100,7 @@ def test_full_run_reports_and_publishes(tmp_path):
     assert kinds["prose"]["prose_words"] == "3" and kinds["prose"]["comment_words"] == "1"
     assert kinds["verse"]["verse_words"] == "10"
 
-    scope = json.loads((out / "results" / "assets" / "asset_manifest.json").read_text())["charts"]
+    scope = json.loads((out / "results" / "figures" / "asset_manifest.json").read_text())["charts"]
     assert len(scope) == 11 and all({"population", "records", "filter"} <= c.keys() for c in scope)
     published = [p for p in (out / "results").rglob("*") if p.is_file()]
     assert not any(p.name in {"poems.csv", "verses.csv", "duplicate_poems.csv"} for p in published)
