@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "poetry-mining"
+version = "1.1.0"
+description = "Data mining on classical Persian poetry from the Ganjoor dataset"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "matplotlib>=3.11,<4",
+  "networkx>=3.4",
+  "numpy>=2",
+  "pandas>=2.2",
+  "pyarrow>=18",
+  "rich>=13.7,<15",
+  "scikit-learn>=1.6",
+  "scipy>=1.14",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.9"]
+
+[project.scripts]
+ganjoor-audit = "poetry_mining.audit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+poetry_mining = ["resources/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# The finished Phase 1 code keeps its original compact style.
+"src/poetry_mining/audit/*" = ["E7", "I"]
+"tests/audit/*" = ["E7", "I"]
