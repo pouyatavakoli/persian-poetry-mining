@@ -1,0 +1,245 @@
+# Function words of classical Persian poetry: words that show grammar more than meaning.
+# One word per line, already cleaned with clean_text. Lines that start with # are comments.
+# Chosen by reading the 400 most frequent words in verse records, then adding missing forms.
+#
+# Left out on purpose, because they mostly carry meaning in poetry:
+#   nouns used like prepositions (روی face, سر head), forms of داشتن (to have),
+#   numbers above one, time words (اکنون now, همیشه always), باد (wind, also "may it be"),
+#   place words (زیر under, درون inside, بیرون outside), خواهم and خواهی (mostly "want"),
+#   بد (bad, also "was"), برو (go, also "on him"), هستی (existence, also "you are").
+
+# Prepositions, the object marker را and the older particle مر
+از
+ز
+به
+با
+بی
+در
+اندر
+بر
+تا
+را
+مر
+# برای and بهر: for
+برای
+بهر
+جز
+بجز
+# These also have a noun meaning: پیش front, پی trace, میان waist, سوی side.
+پیش
+پس
+پی
+میان
+سوی
+نزد
+
+# Conjunctions
+و
+که
+یا
+اگر
+گر
+ار
+ور
+وگر
+گرچه
+اگرچه
+ورنه
+وگرنه
+مگر
+ولی
+لیک
+لیکن
+اما
+بلکه
+زیرا
+زانکه
+چنانکه
+هم
+نیز
+
+# Prepositions and conjunctions joined to another word
+وز
+کز
+زین
+زان
+زو
+ازین
+ازان
+ازو
+درین
+درو
+بدین
+بدان
+بدو
+وین
+وان
+کاین
+کین
+# کان is mostly "that it", sometimes "mine" (of gems).
+کان
+کای
+
+# Pronouns
+من
+تو
+او
+وی
+ما
+شما
+ایشان
+مرا
+ترا
+خود
+خویش
+خویشتن
+این
+آن
+همین
+همان
+آنکه
+آنچه
+کس
+کسی
+
+# Quantity and indefinite words
+هر
+هرکه
+هرچه
+همه
+جمله
+هیچ
+یک
+یکی
+دیگر
+دگر
+چند
+چندین
+بس
+بسی
+بسیار
+
+# Comparison and manner
+چون
+چو
+همچو
+همچون
+چنین
+چنان
+# باز is mostly "again", also "open" and "falcon".
+باز
+
+# Place words that point
+اینجا
+آنجا
+
+# Question words
+چه
+چرا
+کجا
+# کی: when, who, and "ki" (king) in epics.
+کی
+کو
+کدام
+آیا
+چیست
+کیست
+
+# Negations. نی is mostly "no", also "reed".
+نه
+نی
+هرگز
+
+# Separate pieces: verb prefixes, plural, comparison and personal endings.
+# می is mostly the verb prefix, also "wine".
+می
+نمی
+همی
+ها
+های
+تر
+ترین
+ی
+ام
+ات
+اش
+ای
+ست
+ایم
+اید
+اند
+
+# To be
+است
+نیست
+هست
+هستم
+هستند
+بود
+نبود
+بودم
+بودی
+بودند
+بوده
+بودن
+باشد
+نباشد
+باشم
+باشی
+باشند
+باش
+مباش
+# Pronouns joined to "to be"
+اوست
+توست
+تست
+ماست
+منم
+تویی
+
+# To become. شو is also "go" in older poems, گشت also "walk".
+شد
+نشد
+شدم
+شدی
+شدند
+شده
+شدن
+شود
+نشود
+شوم
+شوی
+شوند
+شو
+مشو
+گشت
+گشته
+گردد
+نگردد
+
+# To do, which forms compound verbs
+کرد
+نکرد
+کردم
+کردی
+کردند
+کرده
+کردن
+کند
+نکند
+کنم
+کنی
+کنند
+کن
+مکن
+
+# Auxiliary verbs: will, can, must, may. توان is also "strength".
+خواهد
+نخواهد
+توان
+نتوان
+تواند
+نتواند
+باید
+نباید
+شاید
