@@ -5,6 +5,8 @@ This is stricter than poetry_mining.audit.text, which keeps punctuation and spel
 
 import re
 import unicodedata
+from functools import cache
+from importlib.resources import files
 
 ALPHABET = "آابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی"
 
@@ -48,3 +50,29 @@ def clean_text(text: str) -> str:
     text = "".join(character for character in text if unicodedata.category(character) != "Cf")
     text = NOT_A_LETTER.sub(" ", text)
     return "\n".join(SPACES.sub(" ", line).strip() for line in text.split("\n"))
+
+
+def tokenize(text: str) -> list[str]:
+    """Clean the text, then split it into words."""
+    return clean_text(text).split()
+
+
+@cache
+def _function_words() -> frozenset[str]:
+    file = files("poetry_mining") / "resources" / "function_words.txt"
+    lines = (line.strip() for line in file.read_text(encoding="utf-8").splitlines())
+    return frozenset(line for line in lines if line and not line.startswith("#"))
+
+
+def load_function_words() -> set[str]:
+    """Return the project's list of grammatical words, from resources/function_words.txt."""
+    return set(_function_words())
+
+
+def split_words(tokens: list[str]) -> tuple[list[str], list[str]]:
+    """Separate function words from content words, each in their original order."""
+    function_words = _function_words()
+    return (
+        [token for token in tokens if token in function_words],
+        [token for token in tokens if token not in function_words],
+    )
