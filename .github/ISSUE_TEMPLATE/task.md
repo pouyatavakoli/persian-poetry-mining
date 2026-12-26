@@ -8,7 +8,7 @@ labels: ""
 <!--
 Write it so that someone can do the task from this text alone, without opening a link.
 Give exact names, columns and settings. If two readings are possible, add an example.
-Delete sections that do not apply. Then set the milestone, the labels (phase, kind, size)
+Delete sections that do not apply. Then set the milestone, the labels (phase, kind, size, priority)
 and the "blocked by" relationships.
 -->
 

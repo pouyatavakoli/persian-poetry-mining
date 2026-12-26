@@ -20,7 +20,7 @@ You can work on shared code and its tests without step 2. Tests never need the r
 
 ## Do a task
 
-1. Pick an open issue that is not marked as blocked, and assign it to yourself. [This list](https://github.com/pouyatavakoli/persian-poetry-mining/issues?q=is%3Aissue+is%3Aopen+-is%3Ablocked+no%3Aassignee+sort%3Acreated-asc) shows the ones that are ready. Each issue contains everything you need to do it.
+1. Pick an open issue that is not marked as blocked, and assign it to yourself. [This list](https://github.com/pouyatavakoli/persian-poetry-mining/issues?q=is%3Aissue+is%3Aopen+-is%3Ablocked+no%3Aassignee+sort%3Acreated-asc) shows the ones that are ready. Take `priority: must` issues first, from the earliest open milestone. Each issue contains everything you need to do it.
 2. Start a branch from `develop`, named after the issue, such as `p2-03-clean-text`:
 
 ```bash
@@ -46,7 +46,10 @@ If a task takes much longer than two hours, stop and split it into a new issue.
 
 | Label | Meaning |
 |---|---|
-| `phase-2` to `phase-8` | The phase. Each has a milestone with the same number |
+| `phase-2` to `phase-8` | The phase, which is the kind of work and the folder. The milestone is the release, which is when it is needed |
+| `priority: must` | The submission needs it |
+| `priority: should` | Clearly improves the result. The release can close without it |
+| `priority: could` | Extra, only if time is left |
 | `setup`, `data`, `analysis`, `modelling`, `validation`, `report` | The kind of work |
 | `size: small` | Up to 1 hour |
 | `size: medium` | 1.5 to 2 hours |
@@ -58,8 +61,8 @@ To add an issue, use the **Task** template.
 
 | Branch | Holds | Changed by |
 |---|---|---|
-| `master` | Finished phases, each with a release tag | Merging `develop` when a phase is complete |
-| `develop` | Finished tasks of the current phase | Squash merging one pull request per issue |
+| `master` | Finished releases, each with a tag | Merging `develop` when a release is complete |
+| `develop` | Finished tasks of the current release | Squash merging one pull request per issue |
 | `p2-03-clean-text` | One task | Its author |
 
 Merge `develop` into `master` with a normal merge commit, not a squash, so the two branches keep the same history.
@@ -130,7 +133,9 @@ if __name__ == "__main__":
 
 - **Never commit poem collections or databases.** Short quotations in reports are fine. The dataset licence is CC BY-NC-SA 4.0.
 - **Use seed 42** wherever there is randomness, unless the issue says otherwise.
-- **Never score a model on the test set, or read results from it,** outside tasks P4-11 and P7-07.
+- **Never score a model on the test set, or read results from it,** outside #41 and #72.
+- **Never compare errors with topics, clusters or networks** before the hypotheses (#66) are merged.
+- **Write down the tools you use,** including AI tools, in `docs/tools-used.md` (#98).
 - **Every number in a report comes from a file** in the `tables/` folder of a phase.
 - **Figures** have a title, axis labels and a statement of what they count. Save them with `save_figure`.
 - **Reports** keep findings, guesses and future work apart.
