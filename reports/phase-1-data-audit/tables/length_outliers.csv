@@ -1,0 +1,3 @@
+rule,threshold_words,verse,mixed,prose
+Tukey (Q3 + 1.5 IQR),366,10690,2739,2181
+99th percentile,1769,466,511,423

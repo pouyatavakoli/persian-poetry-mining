@@ -30,7 +30,7 @@ The audit covers the whole dataset: 140,017 records by 247 poets, with 3,176,172
 
 ![Share of verse and prose in the corpus](reports/phase-1-data-audit/figures/10_verse_and_prose.png)
 
-More detail: [charts and tables](reports/phase-1-data-audit), [data dictionary](docs/data-dictionary.md), [slides](reports/phase-1-data-audit/presentation/ganjoor_phase1_20min.md).
+More detail: [charts and tables](reports/phase-1-data-audit), [data dictionary](docs/data-dictionary.md), [report](reports/phase-1-data-audit/report.pdf).
 
 ## Reproduce the results
 
