@@ -26,7 +26,7 @@ and JSONL exports. It does not load the entire corpus or all verse records into 
 
 - [Summary figures](../reports/phase-1-data-audit/audit_summary.json), [quality checks](../reports/phase-1-data-audit/tables/quality_checks.csv) and [charts](../reports/phase-1-data-audit/figures/)
 - [Data dictionary](data-dictionary.md)
-- [Presentation](../reports/phase-1-data-audit/presentation/)
+- [Report](../reports/phase-1-data-audit/report.pdf)
 
 ## Setup
 
