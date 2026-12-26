@@ -10,13 +10,18 @@ A data mining project on classical Persian poetry, using the open [Ganjoor datas
 
 ## Progress
 
-| Phase | Status |
+| Release | Status |
 |---|---|
-| 1. Data audit | Complete |
-| 2. Exploration and study corpus | Next |
-| 3 to 8. Classification, topics, word networks, error analysis, report | Planned |
+| `v1.1` Data audit | Complete |
+| `v2.0` Exploration and frozen corpus | In progress |
+| `v3.0` Baseline classifier | Planned |
+| `v4.0` Style models and frozen errors | Planned |
+| `v5.0` Themes, and the first answer | Planned |
+| `v6.0` Word networks, and the second answer | Planned |
+| `v7.0` Confirmed answer | Planned |
+| `v8.0` Final report | Planned |
 
-The [roadmap](docs/planning/roadmap.md) describes every phase. The tasks are in the [issues](https://github.com/pouyatavakoli/persian-poetry-mining/issues), and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to pick one up.
+The [roadmap](docs/planning/roadmap.md) describes every release. The tasks are in the [issues](https://github.com/pouyatavakoli/persian-poetry-mining/issues), and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to pick one up.
 
 ## Phase 1 findings
 
