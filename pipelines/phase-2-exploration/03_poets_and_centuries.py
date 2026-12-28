@@ -1,6 +1,7 @@
 """Show how unevenly poets and centuries are represented in the whole dataset.
 
-Reads tables/poets.csv. Writes figures/poems_by_century.png. Centuries are lunar Hijri.
+Reads tables/poets.csv. Writes figures/poems_by_century.png, tables/centuries.csv and
+tables/imbalance.csv. Centuries are lunar Hijri.
 """
 
 import matplotlib.pyplot as plt
@@ -9,6 +10,7 @@ from matplotlib.figure import Figure
 from matplotlib.ticker import StrMethodFormatter
 
 from poetry_mining.centuries import century_totals
+from poetry_mining.imbalance import gini, share_of_largest
 from poetry_mining.paths import figures_dir, tables_dir
 from poetry_mining.plotting import save_figure
 
@@ -39,6 +41,21 @@ def plot_centuries(totals: pd.DataFrame, records: int) -> Figure:
     return fig
 
 
+def imbalance_table(poems_per_poet: pd.Series) -> pd.DataFrame:
+    """Return how uneven the number of poems per poet is, one measure per row."""
+    measures = {
+        "share_top_10": share_of_largest(poems_per_poet, 10),
+        "gini": gini(poems_per_poet),
+    }
+    return pd.DataFrame({"measure": measures.keys(), "value": measures.values()}).round(4)
+
+
+def flat_columns(totals: pd.DataFrame) -> pd.DataFrame:
+    """Turn the column pairs into names such as poems_confirmed, for the CSV file."""
+    names = [f"{m}_{'confirmed' if c else 'unconfirmed'}" for m, c in totals.columns]
+    return totals.set_axis(names, axis="columns").rename_axis("century").reset_index()
+
+
 def main():
     # As text, because a century can also be "unknown".
     poets = pd.read_csv(tables_dir(2) / "poets.csv", dtype={"century": str})
@@ -48,6 +65,14 @@ def main():
         plot_centuries(totals, poets["poems"].sum()), figures_dir(2) / "poems_by_century.png"
     )
     print(f"{len(totals)} centuries: {output}")
+
+    tables = {
+        "centuries.csv": flat_columns(totals),
+        "imbalance.csv": imbalance_table(poets["poems"]),
+    }
+    for name, table in tables.items():
+        table.to_csv(tables_dir(2) / name, index=False)
+        print(f"{len(table)} rows: {tables_dir(2) / name}")
 
 
 if __name__ == "__main__":
