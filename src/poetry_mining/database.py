@@ -67,11 +67,12 @@ def load_whole_sections() -> pd.DataFrame:
     """Return the form, metre and rhyme of every poem with exactly one whole-poem section.
 
     Poems with several whole-poem sections are left out, because it is unclear which one applies.
+    The source has both missing and empty rhyme letters. Both are returned as missing.
     """
     with _connect() as connection:
         sections = pd.read_sql_query(
             """
-            SELECT poem_id, poem_format, metre_id, rhyme_letters
+            SELECT poem_id, poem_format, metre_id, NULLIF(rhyme_letters, '') AS rhyme_letters
             FROM sections
             WHERE section_type = 'WholePoem'
             GROUP BY poem_id

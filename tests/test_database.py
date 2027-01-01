@@ -37,6 +37,8 @@ def audit_db(tmp_path, monkeypatch):
                 ("7", "WholePoem", "Ghazal", "3", "ان"),
                 ("7", "WholePoem", "Ghazal", "4", "ان"),
                 ("6", "Couplet", None, "4", "ان"),
+                ("11", "WholePoem", "Masnavi", "4", ""),
+                ("12", "WholePoem", "Masnavi", "4", None),
             ],
         )
         connection.executemany(
@@ -74,8 +76,13 @@ def test_load_poems_rejects_wrong_columns(audit_db, columns):
 def test_load_whole_sections_keeps_poems_with_exactly_one(audit_db):
     sections = database.load_whole_sections()
     assert list(sections.columns) == ["poem_id", "poem_format", "metre_id", "rhyme_letters"]
-    assert sections["poem_id"].tolist() == [9, 10]
+    assert sections["poem_id"].tolist() == [9, 10, 11, 12]
     assert sections["metre_id"].dtype == "Int64"
+
+
+def test_load_whole_sections_returns_empty_rhyme_letters_as_missing(audit_db):
+    sections = database.load_whole_sections().set_index("poem_id")
+    assert sections["rhyme_letters"].isna().to_dict() == {9: False, 10: False, 11: True, 12: True}
 
 
 def test_load_verses_sorts_by_number(audit_db):
