@@ -11,7 +11,7 @@ import pandas as pd
 
 from poetry_mining.paths import PROCESSED, figures_dir, tables_dir
 from poetry_mining.plotting import save_figure
-from poetry_mining.text import (
+from poetry_mining.typing_habits import (
     TOP_MEASURES,
     chart_group_summary_table,
     chart_groups_for_poets,
