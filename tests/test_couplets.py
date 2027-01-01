@@ -2,6 +2,8 @@ import pandas as pd
 import pytest
 
 from poetry_mining.couplets import (
+    altered_copies,
+    count_altered_couplets,
     count_poem_pairs,
     count_poet_pairs,
     couplet_keys,
@@ -11,11 +13,11 @@ from poetry_mining.couplets import (
     near_copies,
 )
 
-# Four couplets of more than 20 letters.
+# Four couplets of at least 20 letters.
 A = ("گلستان باران", "بهاران خندان")
 B = ("شبستان هجران", "زمستان سوزان")
 C = ("نگارستان دلم", "چراغستان شبم")
-D = ("کبوتر پرواز", "قناری آواز")
+D = ("کبوتران پرواز", "قناریان آواز")
 
 
 def poem(*couplets):
@@ -114,3 +116,69 @@ def test_near_copies_keep_each_pair_once():
     pairs = near_copies(similar, 0.7)
     assert pairs[["poem_a", "poem_b"]].values.tolist() == [[1, 2], [1, 3]]
     assert near_copies(similar, 0.95).empty
+
+
+# A and B with one letter changed in each couplet.
+A2 = ("گلستان یاران", "بهاران خندان")
+B2 = ("شبستان هجران", "زمستان شوزان")
+
+
+def test_count_altered_couplets():
+    assert count_altered_couplets(poem(A, B, C), poem(D, B2, A2)) == 2
+    assert count_altered_couplets(poem(A, B), poem(A, B)) == 2
+    assert count_altered_couplets(poem(A, B), poem(C, D)) == 0
+    assert count_altered_couplets("", poem(A)) == 0
+
+
+def test_count_altered_couplets_counts_each_couplet_once():
+    assert count_altered_couplets(poem(A), poem(A, A2)) == 1
+    assert count_altered_couplets(poem(A, A2), poem(A)) == 1
+
+
+def test_couplets_with_one_half_line_in_common_are_not_alike():
+    assert count_altered_couplets(poem((A[0], C[1])), poem(A)) == 0
+
+
+def make_groups(**group_of):
+    return pd.DataFrame(
+        {"poem_id": [1, 2, 3], "group_id": [group_of.get(f"p{i}", i) for i in (1, 2, 3)]}
+    )
+
+
+@pytest.fixture
+def versions():
+    # 1 and 2 are versions of one poem, 3 reuses a single couplet.
+    texts = [poem(A, B, C), poem(A2, B2, D), poem(A2, D)]
+    return pd.DataFrame({"poem_id": [1, 2, 3], "text_clean": texts})
+
+
+def test_altered_copies_need_the_minimum_number_of_couplets(versions):
+    versions.loc[2, "text_clean"] = poem(A2)
+    found = altered_copies(versions, make_groups(), make_pairs(), minimum=2)
+    assert found.to_numpy().tolist() == [[1, 2, 2]]
+    found = altered_copies(versions, make_groups(), make_pairs(), minimum=1)
+    assert found.to_numpy().tolist() == [[1, 2, 2], [1, 3, 1], [2, 3, 1]]
+
+
+def test_altered_copies_skip_poems_of_one_group(versions):
+    assert altered_copies(versions, make_groups(p2=1), make_pairs(), minimum=2)[
+        ["poem_a", "poem_b"]
+    ].to_numpy().tolist() == [[2, 3]]
+
+
+def test_altered_copies_of_unrelated_poems_are_an_empty_table():
+    poems = pd.DataFrame({"poem_id": [1, 2, 3], "text_clean": [poem(A), poem(C), poem(D)]})
+    found = altered_copies(poems, make_groups(), make_pairs(), minimum=1)
+    assert found.empty and list(found.columns) == ["poem_a", "poem_b", "couplets"]
+
+
+def test_altered_copies_compare_similar_poems_without_a_common_half_line():
+    texts = [
+        poem(("گلستان باران", "بهاران خندان"), ("شبستان هجران", "زمستان سوزان")),
+        poem(("گلستان یاران", "بهاران خندام"), ("شبستان هجرام", "زمستان شوزان")),
+        poem(C),
+    ]
+    poems = pd.DataFrame({"poem_id": [1, 2, 3], "text_clean": texts})
+    assert altered_copies(poems, make_groups(), make_pairs(), minimum=2).empty
+    found = altered_copies(poems, make_groups(), make_pairs((1, 2), (1, 3)), minimum=2)
+    assert found.to_numpy().tolist() == [[1, 2, 2]]

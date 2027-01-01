@@ -17,9 +17,17 @@ Exact matching misses a couplet if one letter differs. To see how much it misses
 
 The list is in [near_copies.csv](../tables/near_copies.csv). The highest is 0.955, two ghazals by Ghasem.
 
+## Altered copies
+
+Many copies pass both checks, because every couplet has a small change. So the couplets themselves were compared, letter by letter. Two couplets count as almost alike if at least 80% of their letters match. Comparing every pair of ghazals would take too long, so this was done for ghazals that share an identical half-line, and for each ghazal and its most similar one.
+
+- **101 more pairs have at least 2 couplets that are almost alike.** Their groups were joined. 77 pairs are by one poet and 24 by two. They are in [altered_copies.csv](../tables/altered_copies.csv).
+- One such couplet is not enough, because poets reuse single couplets in a changed form.
+- 10 of the pairs were drawn at random (seed 42) and compared. In 6, most of the shorter ghazal is in the other one, such as 60808 by Amir Khosrow and 70403 by Nezari. In 4, only the opening or a few couplets are alike, such as 46245 and 46247. Joining those is harmless.
+
 ## Result
 
-**399 groups have more than one ghazal, and the largest has 5.** They hold 818 ghazals, 1.5% of the candidates. The other 52,554 ghazals are each their own group.
+**477 groups have more than one ghazal, and the largest has 5.** They hold 993 ghazals, 1.9% of the candidates. The other 52,379 ghazals are each their own group.
 
 ## Reading 20 pairs
 
@@ -39,4 +47,5 @@ The list is in [near_copies.csv](../tables/near_copies.csv). The highest is 0.95
 
 - The causes are judgements from the text alone. No edition was consulted, and a second reader has not checked them.
 - Only the most similar ghazal of each one was looked at, so a ghazal with several near copies may have more pairs than counted.
-- Pairs between 0.6 and 0.7 stay in separate groups.
+- 5 pairs with a similarity between 0.6 and 0.7 stay in separate groups, because at most one of their couplets is almost alike.
+- A copy is missed if it shares no identical half-line and is not the most similar ghazal.
