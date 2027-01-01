@@ -3,9 +3,11 @@
 This is stricter than poetry_mining.audit.text, which keeps punctuation and spelling as they are.
 """
 
+import csv
 import re
 import unicodedata
 from collections import Counter
+from collections.abc import Iterable
 from functools import cache
 from importlib.resources import files
 
@@ -77,6 +79,58 @@ def split_words(tokens: list[str]) -> tuple[list[str], list[str]]:
         [token for token in tokens if token in function_words],
         [token for token in tokens if token not in function_words],
     )
+
+
+# Ambiguous pen names are only removed here: the last two couplets, where poets sign.
+SIGNATURE_LINES = 4
+
+
+@cache
+def load_pen_names() -> tuple[tuple[str, str, bool], ...]:
+    """Return (poet_slug, pen_name, is_ambiguous) for each row of resources/pen_names.csv."""
+    file = files("poetry_mining") / "resources" / "pen_names.csv"
+    rows = csv.DictReader(file.read_text(encoding="utf-8").splitlines())
+    return tuple((row["poet_slug"], row["pen_name"], row["ambiguous"] == "yes") for row in rows)
+
+
+def whole_words(names: Iterable[str]) -> re.Pattern[str]:
+    """Match any of the names as whole words of cleaned text, trying longer names first."""
+    longest_first = sorted(set(names), key=lambda name: (-len(name), name))
+    return re.compile(rf"(?<!\S)(?:{'|'.join(map(re.escape, longest_first))})(?!\S)")
+
+
+@cache
+def _pen_name_patterns() -> tuple[re.Pattern[str], re.Pattern[str]]:
+    """Return the patterns for the lines before the signature and for the signature lines."""
+    names = load_pen_names()
+    return (
+        whole_words(name for _, name, ambiguous in names if not ambiguous),
+        whole_words(name for _, name, _ in names),
+    )
+
+
+def find_pen_names(text: str) -> list[tuple[int, int, str]]:
+    """Return (line, position in the line, name) for everything remove_pen_names removes."""
+    anywhere, at_the_end = _pen_name_patterns()
+    lines = text.split("\n")
+    first_signature_line = len(lines) - SIGNATURE_LINES
+    return [
+        (number, match.start(), match.group())
+        for number, line in enumerate(lines)
+        for match in (at_the_end if number >= first_signature_line else anywhere).finditer(line)
+    ]
+
+
+def remove_pen_names(text: str) -> str:
+    """Return cleaned text without the pen names of any poet. The number of lines stays the same.
+
+    Names that are also ordinary words (ambiguous = yes) are removed only in the last four lines.
+    Nothing is left in their place, because a placeholder would show that the poem was signed.
+    """
+    lines = text.split("\n")
+    for number, start, name in reversed(find_pen_names(text)):
+        lines[number] = lines[number][:start] + lines[number][start + len(name) :]
+    return "\n".join(SPACES.sub(" ", line).strip() for line in lines)
 
 
 TYPING_MEASURE_KEYS = (
