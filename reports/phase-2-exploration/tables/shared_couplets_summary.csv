@@ -1,0 +1,14 @@
+measure,value
+ghazals,53372
+shared_couplets,1003
+pairs_of_poems,406
+pairs_by_one_poet,322
+minimum_shared_couplets,1
+groups_exact,380
+largest_group_exact,5
+near_copies_from_0.6,50
+near_copies_from_0.7,19
+groups,52953
+groups_with_several_poems,399
+poems_in_those_groups,818
+largest_group,5
