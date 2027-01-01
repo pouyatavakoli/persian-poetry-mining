@@ -6,7 +6,10 @@ from poetry_mining.text import (
     ALPHABET,
     TYPING_MEASURE_KEYS,
     clean_text,
+    find_pen_names,
     load_function_words,
+    load_pen_names,
+    remove_pen_names,
     split_words,
     tokenize,
     typing_measures,
@@ -175,3 +178,82 @@ def test_clean_text_removes_all_typing_marks():
     raw = "گُل، ئ رؤیا أرد ۀ می\u200cروم"
     assert all(value > 0 for value in typing_measures(raw).values())
     assert typing_measures(clean_text(raw)) == dict.fromkeys(TYPING_MEASURE_KEYS, 0.0)
+
+
+# Made-up lines without any pen name. "سعدی" is unambiguous, "حافظ" and "شمس" are ambiguous.
+LINE = "گل در چمن شکفت"
+
+
+def poem(*lines, before=0, after=0):
+    return "\n".join([LINE] * before + list(lines) + [LINE] * after)
+
+
+def test_unambiguous_name_is_removed_everywhere():
+    text = poem("دل سعدی شکست", before=1, after=6)
+    assert remove_pen_names(text) == poem("دل شکست", before=1, after=6)
+
+
+def test_ambiguous_name_is_kept_before_the_last_four_lines():
+    text = poem("دل حافظ شکست", before=2, after=4)
+    assert remove_pen_names(text) == text
+
+
+@pytest.mark.parametrize("after", range(4))
+def test_ambiguous_name_is_removed_in_each_of_the_last_four_lines(after):
+    text = poem("دل حافظ شکست", before=6, after=after)
+    assert remove_pen_names(text) == poem("دل شکست", before=6, after=after)
+
+
+def test_name_inside_a_longer_word_is_kept():
+    text = poem("حافظان و بوسعدی و سعدیان")
+    assert remove_pen_names(text) == text
+
+
+def test_name_of_two_words_is_removed_as_a_whole():
+    text = poem("ای ابن یمین برخیز", "یمین و ابن", before=4, after=5)
+    assert remove_pen_names(text) == poem("ای برخیز", "یمین و ابن", before=4, after=5)
+
+
+def test_longer_names_are_tried_first():
+    # "شمس" alone is ambiguous and would be kept here, "شمس تبریزی" is not.
+    text = poem("ای شمس تبریزی برخیز", after=5)
+    assert remove_pen_names(text) == poem("ای برخیز", after=5)
+    assert [name for _, _, name in find_pen_names(text)] == ["شمس تبریزی"]
+
+
+def test_name_is_not_joined_over_a_line_break():
+    text = poem("ای ابن", "یمین برخیز")
+    assert remove_pen_names(text) == text
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        pytest.param("سعدی برخیز", "برخیز", id="start"),
+        pytest.param("برخیز سعدی", "برخیز", id="end"),
+        pytest.param("سعدی سعدی برخیز سعدی", "برخیز", id="repeated"),
+        pytest.param("سعدی", "", id="whole-line"),
+        pytest.param("", "", id="empty"),
+    ],
+)
+def test_spaces_are_collapsed(text, expected):
+    assert remove_pen_names(text) == expected
+
+
+@pytest.mark.parametrize("position", range(8))
+@pytest.mark.parametrize("line", ["سعدی", "حافظ", "", "سعدی حافظ", "ای ابن یمین"])
+def test_number_of_lines_never_changes(line, position):
+    lines = [LINE] * 7
+    lines.insert(position, line)
+    result = remove_pen_names("\n".join(lines)).split("\n")
+    assert len(result) == 8
+    assert result[:position] + result[position + 1 :] == [LINE] * 7
+
+
+def test_every_name_in_the_list_is_removed_from_an_ending():
+    for _, name, _ in load_pen_names():
+        assert remove_pen_names(poem(f"دل {name} شکست", before=4)) == poem("دل شکست", before=4)
+
+
+def test_find_pen_names_gives_line_and_position():
+    assert find_pen_names(poem("دل سعدی و حافظ", before=5)) == [(5, 3, "سعدی"), (5, 10, "حافظ")]
