@@ -1,7 +1,8 @@
 """Remove pen names from the candidate ghazals and measure how well it works (#17).
 
 Reads data/processed/candidates.parquet and writes tables/pen_names.csv, and the supporting tables
-pen_names_summary.csv and pen_names_sample.csv, 30 random removals to be read by hand.
+pen_names_summary.csv and pen_names_sample.csv, 30 random removals to be read by hand. The sample is
+only drawn if its file is missing, because the file also holds the judgements of the reader.
 """
 
 import pandas as pd
@@ -96,6 +97,8 @@ def main():
         "pen_names_summary.csv": pd.DataFrame(summary.items(), columns=["measure", "value"]),
         "pen_names_sample.csv": sample[["poem_id", "poet_slug", "pen_name", "own_name", "text"]],
     }
+    if (tables_dir(2) / "pen_names_sample.csv").exists():
+        del tables["pen_names_sample.csv"]
     for name, frame in tables.items():
         frame.to_csv(tables_dir(2) / name, index=False, encoding="utf-8")
     print(tables["pen_names_summary.csv"].to_string(index=False))
