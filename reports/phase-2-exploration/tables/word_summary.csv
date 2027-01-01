@@ -1,0 +1,13 @@
+measure,value
+ghazals,53372
+total_words,6910743
+vocabulary,98613
+words_used_once,48626
+share_used_once,0.4930992871122469
+share_of_text_function_words,0.41052127101239333
+zipf_slope,-1.3176145664849193
+zipf_slope_ranks_10_to_1000,-0.9299311779755833
+zipf_slope_ranks_1000_to_10000,-1.5562275921389892
+heaps_exponent,0.5171302489373465
+vocabulary_after_half_the_text,69637
+new_words_per_1000_in_last_tenth,7.3422161511391
