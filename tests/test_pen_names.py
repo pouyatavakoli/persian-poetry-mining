@@ -1,0 +1,42 @@
+"""Checks of the hand-made list of pen names, resources/pen_names.csv."""
+
+import csv
+from importlib.resources import files
+
+import pytest
+
+from poetry_mining.text import clean_text
+
+
+@pytest.fixture(scope="module")
+def rows():
+    file = files("poetry_mining") / "resources" / "pen_names.csv"
+    lines = file.read_text(encoding="utf-8").splitlines()
+    reader = csv.DictReader(lines)
+    assert reader.fieldnames == ["poet_slug", "pen_name", "ambiguous", "note"]
+    return list(reader)
+
+
+def test_names_look_like_cleaned_text(rows):
+    assert [row["pen_name"] for row in rows] == [clean_text(row["pen_name"]) for row in rows]
+
+
+def test_ambiguous_is_yes_or_no(rows):
+    assert {row["ambiguous"] for row in rows} <= {"yes", "no"}
+
+
+def test_every_row_says_where_the_name_was_found(rows):
+    assert all(row["note"].strip() for row in rows)
+
+
+def test_rows_are_sorted_and_unique(rows):
+    keys = [(row["poet_slug"], row["pen_name"]) for row in rows]
+    assert keys == sorted(set(keys))
+
+
+def test_a_name_is_ambiguous_for_every_poet_or_for_none(rows):
+    # A name that two poets share would otherwise be removed by two different rules.
+    marks = {}
+    for row in rows:
+        marks.setdefault(row["pen_name"], set()).add(row["ambiguous"])
+    assert [name for name, values in marks.items() if len(values) > 1] == []
