@@ -127,4 +127,56 @@ People, places and dates mentioned in poems.
 | Literary tag | `SourceKey`, content of `Parts` |
 | Other files | Poet biographies and dates, category titles and hierarchy, relations between people |
 
-Poet dates and the category hierarchy are planned for Phase 2.
+Poet dates are read separately, into `poets.csv` (see below). The category hierarchy is not used.
+
+## Files of Phase 2
+
+Scripts in `pipelines/phase-2-exploration/` build these files. Run them in the order of their numbers. `candidates.parquet` needs the audit database, and `groups.parquet` needs `candidates.parquet`. Here `poem_id` is an integer.
+
+### data/processed/candidates.parquet
+
+One row per ghazal that passed the filters, 53,372 rows by 61 poets, sorted by `poem_id`. Built by `02_candidates.py`, which also writes the number of poems after each filter to `tables/filter_counts.csv`. Not committed.
+
+| Column | Meaning |
+|---|---|
+| `poem_id` | Unique poem ID |
+| `poet_slug`, `poet` | Folder name and display name of the poet |
+| `source_name` | Digitisation source |
+| `metre_id` | Metre of the whole-poem section. Can be missing |
+| `rhyme_letters` | Rhyme letters of the whole-poem section. Can be missing |
+| `couplet_count` | Number of couplets, at least 4 |
+| `full_url` | Address on ganjoor.net |
+| `text_raw` | Original text, one half-line per line, without comments |
+| `text_clean` | `text_raw` after `clean_text`: 33 letters, single spaces, the same lines |
+
+Lines `2i` and `2i + 1` of a text form couplet `i`. A few lines are empty, because the source has an empty half-line there.
+
+### data/processed/groups.parquet
+
+One row per candidate. Built by `09_shared_couplets.py`. Not committed.
+
+| Column | Meaning |
+|---|---|
+| `poem_id` | Unique poem ID |
+| `group_id` | The smallest `poem_id` of the group. Poems that share couplets or are copies of each other have the same one, and must stay on the same side of a split |
+
+### reports/phase-2-exploration/tables/poets.csv
+
+One row per poet of the dataset, 247 rows. Built by `01_poets.py`. Years are lunar Hijri.
+
+| Column | Meaning |
+|---|---|
+| `poet_slug`, `poet_id`, `poet` | Folder name, ID and display name |
+| `birth_year`, `death_year` | 0 if unknown |
+| `century` | Century of the year of death, or `unknown` |
+| `date_confirmed` | Whether the source marks the year of death as valid |
+| `birth_place` | Can be missing |
+| `poems`, `verse_words` | Number of records and of verse words in the whole dataset |
+| `main_source` | Most frequent digitisation source |
+
+### src/poetry_mining/resources/
+
+| File | Content |
+|---|---|
+| `function_words.txt` | Grammatical words, one per line. Lines that start with `#` are comments |
+| `pen_names.csv` | `poet_slug`; `pen_name`, a signature as it looks after `clean_text`; `ambiguous`, `yes` if it is also an ordinary word; `note`, where it was found |
