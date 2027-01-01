@@ -167,7 +167,7 @@ One row per poet of the dataset, 247 rows. Built by `01_poets.py`. Years are lun
 | Column | Meaning |
 |---|---|
 | `poet_slug`, `poet_id`, `poet` | Folder name, ID and display name |
-| `birth_year`, `death_year` | 0 if unknown |
+| `birth_year`, `death_year` | Filled for every poet, but not always certain: see `date_confirmed` |
 | `century` | Century of the year of death, or `unknown` |
 | `date_confirmed` | Whether the source marks the year of death as valid |
 | `birth_place` | Can be missing |
