@@ -1,3 +1,10 @@
+import importlib.util
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
 import pandas as pd
 import pytest
 
@@ -9,6 +16,7 @@ from poetry_mining.forms import (
     poet_form_counts,
     verse_form_lengths,
 )
+from poetry_mining.paths import ROOT
 
 
 def make_poems(rows):
@@ -294,3 +302,19 @@ def test_empty_inputs_return_empty_tables_with_expected_columns():
     assert table.empty
 
     assert forms_by_poet(poems, sections).empty
+
+
+def test_median_lines_are_drawn_above_the_boxes():
+    script = ROOT / "pipelines" / "phase-2-exploration" / "04_forms_and_lengths.py"
+    spec = importlib.util.spec_from_file_location("forms_and_lengths", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    lengths = pd.DataFrame({"poem_format": ["Ghazal"] * 3, "verse_words": [10, 20, 30]})
+    table = pd.DataFrame({"poem_format": ["Ghazal"], "poems": [3]})
+    fig = module.plot_lengths(lengths, table)
+    ax = fig.axes[0]
+    medians = [line for line in ax.lines if list(line.get_ydata()) == [20, 20]]
+    assert len(medians) == 1
+    assert medians[0].get_zorder() > max(box.get_zorder() for box in ax.patches)
+    plt.close(fig)
