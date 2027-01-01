@@ -75,8 +75,8 @@ Source tables and figure:
   `percent_of_joined`.
 - `../figures/typing_habits.png` — 61 poets (y axis, `poet_slug`) coloured by source group on three
   side-by-side horizontal bar panels for `diacritics`, `punctuation` and `zwnj` on `text_raw`.
-  Legend labels are Latin short names because matplotlib does not shape Persian script without
-  extra libraries; the exact Persian mapping is in `typing_habits_sources.csv` and below.
+  Legend labels are short Latin names; the exact Persian names are in `typing_habits_sources.csv`
+  and below.
 
 ## 1. How many poets have one source and how many sources have one poet
 
