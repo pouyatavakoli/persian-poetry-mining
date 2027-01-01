@@ -5,6 +5,7 @@ from importlib.resources import files
 
 import pytest
 
+from poetry_mining.paths import tables_dir
 from poetry_mining.text import clean_text
 
 
@@ -40,3 +41,10 @@ def test_a_name_is_ambiguous_for_every_poet_or_for_none(rows):
     for row in rows:
         marks.setdefault(row["pen_name"], set()).add(row["ambiguous"])
     assert [name for name, values in marks.items() if len(values) > 1] == []
+
+
+def test_every_candidate_poet_has_a_row(rows):
+    with (tables_dir(2) / "typing_habits.csv").open(encoding="utf-8") as file:
+        candidates = {row["poet_slug"] for row in csv.DictReader(file)}
+    assert len(candidates) == 61
+    assert {row["poet_slug"] for row in rows} == candidates
