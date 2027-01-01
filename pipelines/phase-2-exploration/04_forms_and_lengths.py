@@ -25,7 +25,8 @@ from poetry_mining.paths import figures_dir, tables_dir
 from poetry_mining.plotting import save_figure
 
 NAVY, BLUE = "#14283f", "#2f6690"
-GREY = "#cccccc"
+# Darker than every grey in tab20, so that it is not mistaken for a form.
+DARK_GREY = "#333333"
 
 # English labels for poets likely to be among the ten largest.
 POET_NAMES = {
@@ -69,7 +70,8 @@ def plot_lengths(lengths: pd.DataFrame, table: pd.DataFrame) -> Figure:
         boxprops={"facecolor": "#d6e4f0", "edgecolor": BLUE, "linewidth": 1.2},
         whiskerprops={"color": BLUE, "linewidth": 1.2},
         capprops={"color": BLUE, "linewidth": 1.2},
-        medianprops={"color": NAVY, "linewidth": 2},
+        # Above the boxes, which would otherwise cover the median lines.
+        medianprops={"color": NAVY, "linewidth": 2, "zorder": 4},
     )
     for box in boxes["boxes"]:
         box.set_zorder(3)
@@ -100,7 +102,7 @@ def plot_forms_by_poet(shares: pd.DataFrame, counts: pd.DataFrame) -> Figure:
     named = [col for col in shares.columns if col != NO_SINGLE_FORM]
     palette = plt.get_cmap("tab20").colors
     colors = {form: palette[i % len(palette)] for i, form in enumerate(named)}
-    colors[NO_SINGLE_FORM] = GREY
+    colors[NO_SINGLE_FORM] = DARK_GREY
 
     fig, ax = plt.subplots(figsize=(10.5, 6))
     left = np.zeros(len(slugs))
