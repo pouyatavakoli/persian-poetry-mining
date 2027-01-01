@@ -6,7 +6,7 @@ from importlib.resources import files
 import pytest
 
 from poetry_mining.paths import tables_dir
-from poetry_mining.text import clean_text
+from poetry_mining.text import clean_text, remove_pen_names
 
 
 @pytest.fixture(scope="module")
@@ -48,3 +48,16 @@ def test_every_candidate_poet_has_a_row(rows):
         candidates = {row["poet_slug"] for row in csv.DictReader(file)}
     assert len(candidates) == 61
     assert {row["poet_slug"] for row in rows} == candidates
+
+
+@pytest.mark.parametrize(
+    "form", ["عطارم", "خاقانیم", "خواجوست", "بقاسم", "کابن یمین", "مفخر تبریزیان", "حزبن"]
+)
+def test_forms_of_a_name_are_removed_from_an_ending(form):
+    assert remove_pen_names(f"گل شکفت\nای {form} برخیز") == "گل شکفت\nای برخیز"
+
+
+@pytest.mark.parametrize("word", ["خمش", "خاموش", "خامش", "خموش"])
+def test_words_for_silent_are_not_names_and_are_kept(word):
+    text = f"گل شکفت\nدل {word} ماند"
+    assert remove_pen_names(text) == text
